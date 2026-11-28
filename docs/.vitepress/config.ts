@@ -46,7 +46,7 @@ export default defineConfig({
         items: [
           { text: 'Quickstart', link: '/getting-started/quickstart' },
           { text: 'Installation', link: '/getting-started/installation' },
-          { text: 'Choose an integration', link: '/getting-started/choosing-integration' },
+          { text: 'Ways to connect', link: '/getting-started/choosing-integration' },
         ]
       },
       {
@@ -92,6 +92,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Overview', link: '/otel-integration/overview' },
+          { text: 'Send OTLP to FlareLog', link: '/otel-integration/overview#otlp-endpoint' },
           { text: 'Trace propagation', link: '/otel-integration/trace-propagation' },
           { text: 'Send to several backends', link: '/otel-integration/fan-out' },
         ]

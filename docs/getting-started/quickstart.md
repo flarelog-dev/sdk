@@ -2,6 +2,10 @@
 
 See what each customer costs you in AI, and what they pay, in about five minutes. You'll need a Node.js, Next.js, Vercel, Cloudflare Workers or browser app that calls an AI provider.
 
+::: info Only need logs and errors?
+Vercel, Cloudflare and Supabase can send their logs to FlareLog with one click and no code. See [ways to connect](/getting-started/choosing-integration). This quickstart uses the SDK, which is what tracks AI cost per customer.
+:::
+
 ## 1. Get an API key
 
 Sign in at [flarelog.dev](https://flarelog.dev/login), create a project and copy its API key. Store it as an environment variable:
