@@ -12,6 +12,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { flarelog } from "../../src/factory";
 import { flarelogAI, uninstrumentFetch } from "../../src/ai";
+import { computeCost } from "../../src/ai/prices";
 import { __setPassthroughFetch, __resetInterceptorState } from "../../src/ai/fetch-interceptor";
 import { Span } from "../../src/otel/span";
 
@@ -85,7 +86,8 @@ describe("flarelogAI end-to-end", () => {
       // Don't call origInfo — keeps test output clean.
     };
 
-    flarelogAI(logger);
+    // Opt in to local pricing; by default FlareLog prices calls on ingest.
+    flarelogAI(logger, { pricing: computeCost });
 
     // Make an OpenAI-shaped call.
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -491,6 +493,7 @@ describe("flarelogAI end-to-end", () => {
       loggedEntries.push({ level: "info", message, metadata: metadata ?? {} });
     };
     flarelogAI(logger, {
+      pricing: computeCost,
       extraProviderHosts: [
         { pattern: "api.together.xyz", provider: "openai" },
       ],

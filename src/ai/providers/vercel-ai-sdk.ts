@@ -39,7 +39,6 @@
 import type { FlareLog } from "../../client";
 import type { AICallRecord, AIProvider } from "../types";
 import { attachRecordToSpan, recordToLogAttributes } from "../span-attributes";
-import { computeCost } from "../cost";
 import { applyAttribution, resolveAttribution } from "../attribution";
 
 /**
@@ -107,8 +106,6 @@ export async function withFlarelog<T extends AISDKResult>(
         if ((result as { stream?: boolean }).stream) {
           record.streamed = true;
         }
-
-        record.costUsd = computeCost(modelId, provider, record.tokens, "chat");
 
         attachRecordToSpan(span, record);
 

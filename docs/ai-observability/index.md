@@ -172,7 +172,9 @@ Every AI call produces an `AICallRecord` with these fields:
 | `latency.total` | Total request duration (ms) | `flarelog.ai.total_ms` |
 | `latency.streamChunks` | SSE chunks received (streams only) | `flarelog.ai.stream_chunks` |
 | `latency.tokensPerSecond` | Output tokens/sec | `flarelog.ai.tokens_per_second` |
-| `costUsd` | Estimated USD cost | `flarelog.ai.cost_usd` |
+| `costUsd` | USD cost when priced in your app (`priceOverrides` or `pricing`); otherwise FlareLog prices the call on ingest | `flarelog.ai.cost_usd` |
+| `costSource` | `override` when `costUsd` came from `priceOverrides` | `flarelog.ai.cost_source` |
+| `costMultiplier` | `costMultiplier` from the config, when not 1 | `flarelog.ai.cost_multiplier` |
 | `status` | HTTP status code | `flarelog.ai.status_code` |
 | `requestId` | Provider-assigned request ID | `flarelog.ai.request_id` |
 | `toolCalls` | Array of tool calls the model made | `flarelog.ai.tool_call_count` + `flarelog.ai.tool_call_names` |
@@ -246,6 +248,7 @@ const logger = flarelog({
       "my-custom-model": { input: 1, output: 2 },
     },
     costMultiplier: 1.0,
+    // pricing: computeCost, // from "@flarelog/sdk/ai/prices", only for non-FlareLog backends
     sampleRate: 1.0,
     shouldInstrument: (url, method) => !url.includes("/internal/"),
     extraProviderHosts: [
@@ -272,12 +275,12 @@ flarelogAI(logger, {
   captureSamples: false,
   maxPromptSampleChars: 500,
 
-  // Override or extend the bundled price table.
+  // Your own prices for specific models (kept as-is by FlareLog).
   priceOverrides: {
     "my-custom-model": { input: 1, output: 2 },
   },
 
-  // Multiplier applied to all costs (e.g. for internal transfer pricing).
+  // Multiplier applied to all costs (applied by FlareLog on ingest).
   costMultiplier: 1.0,
 
   // Sample rate for AI spans (independent of logger.sampleRate). Default: 1.0.
@@ -377,25 +380,19 @@ const result = await withFlarelog(
 
 Lower-level: just the fetch patching, without the `flarelogAI` factory wrapper.
 
-### Cost calculation
+### Cost calculation (`@flarelog/sdk/ai/prices`)
+
+The price table is an opt-in entry point, so apps that don't import it don't bundle it.
 
 ```ts
-import { computeCost, formatCost, lookupPrice, PRICE_TABLE } from "@flarelog/sdk/ai";
+import { computeCost, formatCost, lookupPrice, PRICE_TABLE_UPDATED_AT } from "@flarelog/sdk/ai/prices";
 
-// Compute cost for a known model + usage
 const cost = computeCost("gpt-4o", "openai", { input: 1000, output: 500 }, "chat");
-// → 0.0075
-
-// Format for display
 formatCost(cost); // "$0.0075"
-
-// Look up a price entry
-const price = lookupPrice("claude-3-5-sonnet", "anthropic");
-// → { input: 3, output: 15, cachedInput: 0.3, cacheCreationInput: 3.75 }
-
-// Override the price table globally (affects all subsequent computeCost calls
-// when passed via priceOverrides config)
+lookupPrice("claude-3-5-sonnet", "anthropic"); // { input: 3, output: 15, ... }
 ```
+
+The same names are still exported from `@flarelog/sdk/ai` for compatibility.
 
 ### SSE parser (escape hatch)
 
@@ -467,30 +464,36 @@ If you're using a provider we don't support yet (e.g. a new AI gateway), you hav
 
 ## Pricing
 
-The bundled price table covers ~80 models across OpenAI, Anthropic, Cloudflare Workers AI, Google Gemini, Mistral, Cohere, DeepSeek, Together, and Groq. Prices are USD per 1M tokens, sourced from public pricing pages.
+**FlareLog prices every AI call when it arrives**, from the model and token counts, with a table that is updated on the server. The SDK doesn't bundle prices (that keeps about 100 KB out of every app), and apps on an old SDK version never store stale prices: the call keeps the price that applied the day it was made.
 
-**Prices drift.** Always override with `priceOverrides` when billing-grade accuracy matters:
+**Your own rates** (negotiated prices, fine-tunes, private models) are applied in your app and marked so FlareLog keeps them:
 
 ```ts
 const logger = flarelog({
   apiKey: process.env.FLARELOG_API_KEY,
   ai: {
     priceOverrides: {
-      // Your negotiated rate, or today's price after a provider update
       "gpt-4o": { input: 2.25, output: 9, cachedInput: 1.125 },
     },
   },
 });
 ```
 
-You can also apply a multiplier for internal cost allocation:
+**A multiplier** for internal cost allocation is sent with each call and applied by FlareLog:
 
 ```ts
-const logger = flarelog({
-  apiKey: process.env.FLARELOG_API_KEY,
-  ai: { costMultiplier: 1.5 }, // charge 150% to internal teams
-});
+ai: { costMultiplier: 1.5 } // charge 150% to internal teams
 ```
+
+**Sending to another OTLP backend?** Without FlareLog there is nothing to price the calls, so price them in your app with the opt-in table:
+
+```ts
+import { computeCost } from "@flarelog/sdk/ai/prices";
+
+const logger = flarelog({ ai: { pricing: computeCost } });
+```
+
+`pricing` accepts any function `(model, provider, tokens, operation) => number | undefined`. It runs for calls `priceOverrides` doesn't cover; a throwing function is ignored.
 
 ## Privacy
 

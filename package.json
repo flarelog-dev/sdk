@@ -1,6 +1,6 @@
 {
   "name": "@flarelog/sdk",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Zero-dependency observability SDK with AI inference observability. Ships logs, errors, W3C traces, and AI/LLM cost & token tracking from Cloudflare Workers, Vercel, Node.js, or the browser to FlareLog or any OTLP backend.",
   "keywords": [
     "logging",
@@ -125,6 +125,16 @@
       "require": {
         "types": "./dist/ai/index.d.cts",
         "default": "./dist/ai/index.cjs"
+      }
+    },
+    "./ai/prices": {
+      "import": {
+        "types": "./dist/ai/prices.d.ts",
+        "default": "./dist/ai/prices.js"
+      },
+      "require": {
+        "types": "./dist/ai/prices.d.cts",
+        "default": "./dist/ai/prices.cjs"
       }
     },
     "./package.json": "./package.json"

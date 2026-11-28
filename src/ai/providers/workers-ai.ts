@@ -30,7 +30,6 @@
 
 import type { FlareLog } from "../../client";
 import type { AITokenUsage, AICallRecord, AIOperation } from "../types";
-import { computeCost } from "../cost";
 import { applyAttribution, resolveAttribution } from "../attribution";
 import { attachRecordToSpan, recordToLogAttributes } from "../span-attributes";
 
@@ -119,9 +118,6 @@ export function wrapWorkersAI(
               ttfb: ttfbMark.ttfb,
               total: Date.now() - startTime,
             };
-
-            const cost = computeCost(model, "workers_ai", usage, operation);
-            record.costUsd = cost;
 
             // Attach all fields as span attributes (gen_ai.* + flarelog.ai.*).
             attachRecordToSpan(span, record);

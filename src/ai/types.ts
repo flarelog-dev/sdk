@@ -136,6 +136,13 @@ export interface AICallRecord {
    * Shipped as `flarelog.ai.feature`.
    */
   feature?: string;
+  /**
+   * Set to "override" when `costUsd` came from the user's `priceOverrides`,
+   * so FlareLog keeps it instead of pricing the call itself.
+   */
+  costSource?: "override";
+  /** `costMultiplier` from the config, when it is not 1. */
+  costMultiplier?: number;
 }
 
 export type AIOperation =
@@ -177,18 +184,43 @@ export interface AIInstrumentationConfig {
   maxPromptSampleChars?: number;
 
   /**
-   * Custom price table overrides. Merged with the built-in table.
-   * Key is the model name (exact match, case-insensitive).
-   * Value is USD per 1M tokens for each token category.
+   * Your own prices for specific models (contract rates, fine-tunes, private
+   * models). Key is the model name (case-insensitive, with or without a
+   * "provider/" prefix); value is USD per 1M tokens.
+   *
+   * Calls to these models are priced in your app and marked
+   * `flarelog.ai.cost_source: "override"`, so FlareLog keeps your price.
+   * Every other call is priced by FlareLog when it arrives.
    */
   priceOverrides?: Record<string, PriceEntry>;
 
   /**
-   * Multiplier applied to all computed costs. Useful for baked-in margin
-   * or for tracking internal transfer cost vs customer-facing price.
-   * Default: 1.0.
+   * Multiplier applied to every cost (e.g. margin or internal transfer
+   * pricing). Shipped as `flarelog.ai.cost_multiplier` and applied by
+   * FlareLog's server-side pricing. Default: 1.0.
    */
   costMultiplier?: number;
+
+  /**
+   * Price calls in your app instead of leaving it to FlareLog — for sending
+   * AI telemetry with a cost to another OTLP backend (Grafana, Datadog...).
+   * Pass the bundled calculator from the opt-in prices entry point:
+   *
+   * @example
+   * ```ts
+   * import { computeCost } from "@flarelog/sdk/ai/prices";
+   * flarelog({ ai: { pricing: computeCost } });
+   * ```
+   *
+   * Not needed with FlareLog: it prices every call on ingest with an
+   * up-to-date table, so the SDK doesn't ship the table by default.
+   */
+  pricing?: (
+    model: string,
+    provider: AIProvider,
+    usage: AITokenUsage,
+    operation: AIOperation
+  ) => number | undefined;
 
   /**
    * Sample rate for AI spans (0.0 to 1.0). Independent of the logger's

@@ -44,7 +44,6 @@ import type { FlareLog } from "../client";
 import { instrumentFetch, uninstrumentFetch } from "./fetch-interceptor";
 import type { AIInstrumentationConfig, AICallRecord } from "./types";
 import { attachRecordToSpan, recordToLogAttributes } from "./span-attributes";
-import { computeCost } from "./cost";
 import { applyAttribution, resolveAttribution } from "./attribution";
 export type { WrappedWorkersAI, WorkersAIBinding } from "./providers/workers-ai";
 
@@ -208,8 +207,6 @@ export async function wrap<T>(
 
         extractUsageFromResult(result, record);
 
-        record.costUsd = computeCost(record.model, provider, record.tokens, operation);
-
         attachRecordToSpan(span, record);
 
 logger.info(`AI call: ${model}`, {
@@ -267,6 +264,8 @@ export { anthropicMatcher } from "./providers/anthropic";
 export { genericMatcher, bodyLooksLikeAI } from "./providers/generic";
 export { withFlarelog, createFlarelogAI } from "./providers/vercel-ai-sdk";
 export type { AISDKResult, AISDKModule } from "./providers/vercel-ai-sdk";
+// The price table moved to "@flarelog/sdk/ai/prices"; these re-exports keep
+// existing imports working and are tree-shaken away when unused.
 export { computeCost, formatCost } from "./cost";
 export {
   withAIContext,
