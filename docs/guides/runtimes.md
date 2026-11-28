@@ -1,4 +1,4 @@
-# Other runtimes: Bun, Lambda, Netlify, containers
+# Bun, Deno, Lambda and other runtimes
 
 The SDK is built on web-standard APIs such as `fetch` and `AbortController` and imports nothing from Node's `node:` modules, so it can run wherever those exist. This page says what has been tested and what to watch for.
 

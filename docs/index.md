@@ -2,79 +2,78 @@
 layout: home
 
 hero:
-  name: FlareLog SDK
-  text: Zero-dependency observability
-  tagline: Ship logs, errors, and W3C traces from Cloudflare Workers, Vercel, Node.js, TanStack Start, or the browser to FlareLog or any OTLP backend.
+  name: FlareLog Docs
+  text: AI cost and margin per customer
+  tagline: One zero-dependency SDK that shows what each customer costs you in AI and what they pay, plus the errors and logs behind it. No proxy, no billing access.
   actions:
     - theme: brand
-      text: Get Started
-      link: /getting-started/installation
+      text: Quickstart (5 min)
+      link: /getting-started/quickstart
     - theme: alt
-      text: Choosing an Integration
+      text: Choose an integration
       link: /getting-started/choosing-integration
 
 features:
-  - icon: "0"
-    title: Zero Dependencies
-    details: No external runtime deps. Lightweight and fast for any JavaScript runtime — Node, Workers, Edge, browser.
-  - icon: "AI"
-    title: AI Inference Observability
-    details: Zero-config token, cost, and latency tracking for OpenAI, Anthropic, Workers AI, Vercel AI SDK, and any OpenAI-compatible gateway.
-    link: /ai-observability/
-    linkText: View AI docs
-  - icon: "{ }"
-    title: Core API
-    details: Complete logging, error handling, child loggers, breadcrumbs, sampling, and beforeSend hooks.
+  - title: Cost per customer
+    details: Tag AI calls with the customer, feature and plan. FlareLog prices every call and shows margin per customer and per plan.
+    link: /ai-observability/#cost-and-margin-per-customer
+    linkText: Tag your AI calls
+  - title: Works with your stack
+    details: Node.js, Next.js, Vercel, Cloudflare Workers, Hono, Express, TanStack Start, Lovable and the browser.
+    link: /getting-started/choosing-integration
+    linkText: Pick your integration
+  - title: Errors and logs
+    details: console.error and uncaught errors are captured on their own. Add structured logs, breadcrumbs and child loggers when you need them.
     link: /core-api/
-    linkText: View API docs
-  - icon: "CF"
-    title: Cloudflare Workers
-    details: Full OTel spans, workerFetch wrapper, ctx.waitUntil flush. Auto-detects Worker env bindings.
-    link: /platforms/cloudflare-workers
-    linkText: Learn more
-  - icon: "▲"
-    title: Vercel
-    details: Serverless Functions, Edge Functions, and Middleware with auto environment detection.
-    link: /platforms/vercel
-    linkText: Learn more
-  - icon: "N"
-    title: Next.js
-    details: Drop-in wrappers for Pages Router, App Router Route Handlers, and Edge Middleware.
-    link: /frameworks/nextjs
-    linkText: Learn more
-  - icon: "TS"
-    title: TanStack Start
-    details: Zero-config request middleware for TanStack Start v1. Auto-reads Worker env bindings on Lovable.
-    link: /frameworks/tanstack-start
-    linkText: Learn more
-  - icon: "H"
-    title: Hono
-    details: Hono middleware with auto-detection of Cloudflare Worker env bindings via c.env.
-    link: /frameworks/hono
-    linkText: Learn more
-  - icon: "Re"
-    title: React (Browser)
-    details: Error boundaries, useFlareLog hook, and page-view tracking for React apps.
-    link: /guides/browser
-    linkText: Learn more
-  - icon: "OT"
-    title: OTel Integration
-    details: W3C trace propagation, distributed tracing, and multi-backend fan-out (FlareLog + Grafana + Datadog).
+    linkText: Logging and errors
+  - title: Any AI provider
+    details: OpenAI, Anthropic, Workers AI, the Vercel AI SDK and any OpenAI-compatible API. Calls go straight to the provider.
+    link: /ai-observability/
+    linkText: AI overview
+  - title: Ask your AI assistant
+    details: Connect Claude, Cursor or Lovable to FlareLog over MCP and ask which customers cost the most, or why a route is failing.
+    link: https://flarelog.dev/vibe-coding/ai-debugging
+    linkText: Set up MCP
+  - title: OpenTelemetry native
+    details: W3C trace propagation, GenAI semantic conventions, and export to FlareLog or any OTLP backend.
     link: /otel-integration/overview
-    linkText: Learn more
-  - icon: "Ex"
-    title: Express
-    details: Express middleware + error handler. Attaches req.logger with trace context.
-    link: /getting-started/installation
-    linkText: Learn more
-  - icon: "//"
-    title: Advanced Features
-    details: Breadcrumbs, PII scrubbing, child loggers, sampling, beforeSend hooks, and custom spans.
-    link: /guides/advanced
-    linkText: Learn more
-  - icon: "LV"
-    title: Lovable Platform
-    details: Zero-config setup for Lovable-generated TanStack Start apps deployed to Cloudflare Workers.
-    link: /platforms/lovable
-    linkText: Learn more
+    linkText: OTel integration
 ---
+
+<div class="home-quickstart">
+
+## Start in three steps
+
+**1. Install**
+
+```bash
+npm install @flarelog/sdk
+```
+
+**2. Turn it on** once, where your server starts
+
+```ts
+import { flarelog } from "@flarelog/sdk";
+
+const logger = flarelog({
+  apiKey: process.env.FLARELOG_API_KEY,
+  ai: true, // AI calls: tokens and cost, per customer
+});
+```
+
+**3. Tag each AI call** with the customer, feature and plan
+
+```ts
+await openai.chat.completions.create(
+  { model: "gpt-4o-mini", messages },
+  { headers: {
+      "x-flarelog-user-id": customer.id,
+      "x-flarelog-feature": "summarize",
+      "x-flarelog-plan": customer.plan,
+  } }
+);
+```
+
+The SDK removes these headers before the request leaves your app. Type your plan prices once in the dashboard's AI tab to see margin per customer. [Full quickstart →](/getting-started/quickstart)
+
+</div>

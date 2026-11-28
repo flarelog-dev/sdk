@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'FlareLog SDK',
-  description: 'Zero-dependency observability SDK. Ship logs, errors, and traces from any JavaScript runtime to FlareLog or any OTLP backend.',
+  title: 'FlareLog Docs',
+  description: 'See what each customer costs you in AI and what they pay, plus errors and logs, from one zero-dependency SDK for Node.js, Next.js, Vercel, Cloudflare Workers and the browser.',
   base: '/',
   cleanUrls: true,
   lastUpdated: true,
@@ -12,113 +12,101 @@ export default defineConfig({
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap' }],
-    ['meta', { name: 'theme-color', content: '#18181b' }],
+    ['meta', { name: 'theme-color', content: '#09090b' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:locale', content: 'en' }],
-    ['meta', { property: 'og:title', content: 'FlareLog SDK Documentation' }],
-    ['meta', { property: 'og:description', content: 'Zero-dependency observability for Cloudflare Workers, Vercel, Node.js, and the browser.' }],
+    ['meta', { property: 'og:title', content: 'FlareLog Docs' }],
+    ['meta', { property: 'og:description', content: 'AI cost and margin per customer, plus errors and logs, from one zero-dependency SDK.' }],
   ],
 
   themeConfig: {
     logo: '/logo.svg',
+    siteTitle: 'FlareLog Docs',
 
     nav: [
-      { text: 'Getting Started', link: '/getting-started/installation' },
-      { text: 'AI Observability', link: '/ai-observability/' },
-      { text: 'Core API', link: '/core-api/' },
-      { text: 'Guides', link: '/guides/nodejs' },
-      { text: 'Platforms', link: '/platforms/cloudflare-workers' },
-      { text: 'Frameworks', link: '/frameworks/express' },
-      { text: 'OTel', link: '/otel-integration/overview' },
+      { text: 'Quickstart', link: '/getting-started/quickstart', activeMatch: '^/getting-started/' },
+      { text: 'AI cost & margin', link: '/ai-observability/', activeMatch: '^/ai-observability/' },
+      { text: 'Integrations', link: '/guides/nodejs', activeMatch: '^/(guides|frameworks|platforms)/' },
+      { text: 'API', link: '/core-api/', activeMatch: '^/(core-api|api|otel-integration)/' },
       {
         text: 'v2.x',
         items: [
-          { text: 'Migration Guide', link: '/guides/migration' },
           { text: 'Changelog', link: 'https://github.com/flarelog-dev/sdk/releases' },
           { text: 'npm', link: 'https://www.npmjs.com/package/@flarelog/sdk' },
+          { text: 'Migrate from v1', link: '/guides/migration' },
+          { text: 'flarelog.dev', link: 'https://flarelog.dev' },
         ]
       },
     ],
 
-    sidebar: {
-      '/ai-observability/': [
-        {
-          text: 'AI Observability',
-          items: [
-            { text: 'Overview', link: '/ai-observability/' },
-            { text: 'Streaming & Tokens', link: '/ai-observability/streaming-tokens' },
-          ]
-        }
-      ],
-      '/getting-started/': [
-        {
-          text: 'Getting Started',
-          items: [
-            { text: 'Installation', link: '/getting-started/installation' },
-            { text: 'Choosing Integration', link: '/getting-started/choosing-integration' },
-          ]
-        }
-      ],
-      '/core-api/': [
-        {
-          text: 'Core API',
-          items: [
-            { text: 'Overview', link: '/core-api/' },
-            { text: 'FlareLog Class', link: '/core-api/flarelog-class' },
-            { text: 'FlareLogChild Class', link: '/core-api/flarelog-child' },
-            { text: 'Configuration', link: '/core-api/configuration' },
-            { text: 'Logging Methods', link: '/core-api/logging-methods' },
-            { text: 'Error Handling', link: '/core-api/error-handling' },
-            { text: 'Transports', link: '/core-api/transports' },
-          ]
-        }
-      ],
-      '/guides/': [
-        {
-          text: 'Guides',
-          items: [
-            { text: 'Node.js', link: '/guides/nodejs' },
-            { text: 'Browser', link: '/guides/browser' },
-            { text: 'Advanced Features', link: '/guides/advanced' },
-            { text: 'Other Runtimes', link: '/guides/runtimes' },
-            { text: 'Logging an MCP Server', link: '/guides/mcp-servers' },
-            { text: 'Migration Guide (v1 to v2)', link: '/guides/migration' },
-          ]
-        }
-      ],
-      '/platforms/': [
-        {
-          text: 'Platforms',
-          items: [
-            { text: 'Cloudflare Workers', link: '/platforms/cloudflare-workers' },
-            { text: 'Vercel', link: '/platforms/vercel' },
-            { text: 'Lovable', link: '/platforms/lovable' },
-            { text: 'Supabase', link: '/platforms/supabase' },
-          ]
-        }
-      ],
-      '/frameworks/': [
-        {
-          text: 'Frameworks',
-          items: [
-            { text: 'Express', link: '/frameworks/express' },
-            { text: 'Next.js', link: '/frameworks/nextjs' },
-            { text: 'TanStack Start', link: '/frameworks/tanstack-start' },
-            { text: 'Hono', link: '/frameworks/hono' },
-          ]
-        }
-      ],
-      '/otel-integration/': [
-        {
-          text: 'OTel Integration',
-          items: [
-            { text: 'Overview', link: '/otel-integration/overview' },
-            { text: 'Trace Propagation', link: '/otel-integration/trace-propagation' },
-            { text: 'Fan-out', link: '/otel-integration/fan-out' },
-          ]
-        }
-      ],
-    },
+    // One sidebar for every page, so the whole map is always visible.
+    sidebar: [
+      {
+        text: 'Get started',
+        items: [
+          { text: 'Quickstart', link: '/getting-started/quickstart' },
+          { text: 'Installation', link: '/getting-started/installation' },
+          { text: 'Choose an integration', link: '/getting-started/choosing-integration' },
+        ]
+      },
+      {
+        text: 'AI cost & margin',
+        items: [
+          { text: 'Overview', link: '/ai-observability/' },
+          { text: 'Cost per customer', link: '/ai-observability/#cost-and-margin-per-customer' },
+          { text: 'Streaming & tokens', link: '/ai-observability/streaming-tokens' },
+        ]
+      },
+      {
+        text: 'Integrations',
+        collapsed: false,
+        items: [
+          { text: 'Node.js', link: '/guides/nodejs' },
+          { text: 'Next.js', link: '/frameworks/nextjs' },
+          { text: 'Vercel', link: '/platforms/vercel' },
+          { text: 'Cloudflare Workers', link: '/platforms/cloudflare-workers' },
+          { text: 'Hono', link: '/frameworks/hono' },
+          { text: 'Express', link: '/frameworks/express' },
+          { text: 'TanStack Start', link: '/frameworks/tanstack-start' },
+          { text: 'Lovable', link: '/platforms/lovable' },
+          { text: 'Supabase', link: '/platforms/supabase' },
+          { text: 'Browser & React', link: '/guides/browser' },
+          { text: 'Bun, Deno, Lambda & more', link: '/guides/runtimes' },
+          { text: 'MCP servers', link: '/guides/mcp-servers' },
+        ]
+      },
+      {
+        text: 'Logs & errors',
+        collapsed: true,
+        items: [
+          { text: 'Overview', link: '/core-api/' },
+          { text: 'Logging methods', link: '/core-api/logging-methods' },
+          { text: 'Error handling', link: '/core-api/error-handling' },
+          { text: 'Configuration', link: '/core-api/configuration' },
+          { text: 'Transports', link: '/core-api/transports' },
+          { text: 'Advanced features', link: '/guides/advanced' },
+        ]
+      },
+      {
+        text: 'OpenTelemetry',
+        collapsed: true,
+        items: [
+          { text: 'Overview', link: '/otel-integration/overview' },
+          { text: 'Trace propagation', link: '/otel-integration/trace-propagation' },
+          { text: 'Send to several backends', link: '/otel-integration/fan-out' },
+        ]
+      },
+      {
+        text: 'Reference',
+        collapsed: true,
+        items: [
+          { text: 'FlareLog class', link: '/core-api/flarelog-class' },
+          { text: 'Child loggers', link: '/core-api/flarelog-child' },
+          { text: 'Full API reference', link: '/api/README' },
+          { text: 'Migrate from v1', link: '/guides/migration' },
+        ]
+      },
+    ],
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/flarelog-dev/sdk' },
@@ -126,7 +114,7 @@ export default defineConfig({
 
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright (c) 2026 Chiheb Nabil / Remote Skills LTD',
+      copyright: 'Copyright © 2026 Remote Skills LTD',
     },
 
     search: {
@@ -139,9 +127,11 @@ export default defineConfig({
     },
 
     outline: {
-      level: 'deep',
+      level: [2, 3],
       label: 'On this page',
     },
+
+    docFooter: { prev: 'Previous', next: 'Next' },
   },
 
   sitemap: {
@@ -149,7 +139,7 @@ export default defineConfig({
   },
 
   markdown: {
-    lineNumbers: true,
+    lineNumbers: false,
     theme: {
       dark: 'vitesse-dark',
       light: 'vitesse-dark', // keep dark theme even in light mode to match your dark-only design

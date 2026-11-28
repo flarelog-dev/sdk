@@ -1,4 +1,4 @@
-# Choosing the Right Integration
+# Choose an integration
 
 Not sure which FlareLog integration to use? This guide will help you decide.
 

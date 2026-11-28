@@ -1,4 +1,4 @@
-# FlareLog SDK - Browser Guide
+# Browser & React
 
 Client-side logging for React, Vue, Svelte, and vanilla JS apps. Ship browser errors, breadcrumbs, and user actions to FlareLog. Pair with a server-side integration (Next.js, Express, Hono, etc.) for full-stack tracing with W3C trace context propagation.
 

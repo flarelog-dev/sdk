@@ -74,15 +74,28 @@
   background: linear-gradient(180deg, #09090b 0%, #18181b 100%);
 }
 
-.VPHero .name,
-.VPHero .text {
-  background: linear-gradient(135deg, #ffb84d, #f48120, #d96516);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.VPHero .name {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 800;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  letter-spacing: -0.02em;
+}
+
+.VPHero .name .clip {
+  background: none !important;
+  -webkit-text-fill-color: #fb923c !important;
+  color: #fb923c;
+}
+
+.VPHero .text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  margin-top: 14px;
+  max-width: 720px;
 }
 
 .VPHero .tagline {
@@ -110,11 +123,14 @@
 }
 
 .VPFeature .title {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 17px;
   color: #ffffff;
+}
+
+.VPFeature .link-text-value {
+  color: #fb923c;
 }
 
 .VPFeature .details {
@@ -227,25 +243,24 @@
 /* ─── Tables ─────────────────────────────────────────────────────────────── */
 .vp-doc table {
   border-collapse: collapse;
+  display: table;
   width: 100%;
   margin: 1rem 0;
-  border: 2px solid #27272a;
+  border: 1px solid #27272a;
 }
 
 .vp-doc th {
   background: #18181b;
-  border: 2px solid #27272a;
-  padding: 0.75rem;
+  border: 1px solid #27272a;
+  padding: 0.6rem 0.75rem;
   text-align: left;
-  font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  font-size: 0.875rem;
   color: #ffffff;
 }
 
 .vp-doc td {
-  border: 2px solid #27272a;
+  border: 1px solid #27272a;
   padding: 0.75rem;
   color: #d4d4d8;
 }
@@ -275,9 +290,13 @@
 
 .VPNavBar .title {
   font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.VPNavBar .title .logo {
+  height: 26px;
 }
 
 /* ─── Sidebar ────────────────────────────────────────────────────────────── */
@@ -287,11 +306,28 @@
 }
 
 .VPSidebar .text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #a1a1aa;
+}
+
+.VPSidebar .VPSidebarItem.level-0 > .item .text {
   font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #ffffff;
+  letter-spacing: 0.12em;
+  color: #71717a;
+}
+
+.VPSidebar .VPSidebarItem.level-0 {
+  padding-bottom: 14px;
+}
+
+.VPSidebar .is-active > .item .text,
+.VPSidebar .is-active > .item > .link > .text {
+  color: #fb923c;
 }
 
 .VPSidebar .link {
@@ -351,9 +387,13 @@
 }
 
 /* ─── Outline (Right Sidebar) ────────────────────────────────────────────── */
-.VPDocOutlineItem {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
+.VPDocAsideOutline .outline-link {
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.VPDocAsideOutline .outline-link.active {
+  color: #fb923c;
 }
 
 /* ─── Content Typography ─────────────────────────────────────────────────── */
@@ -361,21 +401,28 @@
 .vp-doc h2,
 .vp-doc h3,
 .vp-doc h4 {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter', sans-serif;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .vp-doc h1 {
-  border-bottom: 2px solid #27272a;
-  padding-bottom: 0.5rem;
+  font-size: 2.25rem;
+  line-height: 1.15;
 }
 
 .vp-doc h2 {
-  border-bottom: 1px solid #27272a;
-  padding-bottom: 0.3rem;
+  border-top: 1px solid #27272a;
+}
+
+.vp-doc h3 {
+  font-size: 1.15rem;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.75;
 }
 
 /* ─── Custom Blocks ──────────────────────────────────────────────────────── */
@@ -406,4 +453,16 @@
 
 .VPNavScreen .container {
   border: 2px solid #27272a;
+}
+/* ─── Home: three-step quickstart under the cards ───────────────────────── */
+.home-quickstart {
+  max-width: 820px;
+  padding: 48px 0 96px;
+}
+
+.home-quickstart h2 {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  font-size: 1.75rem;
 }

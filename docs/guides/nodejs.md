@@ -1,4 +1,4 @@
-# FlareLog SDK - Node.js Guide
+# Node.js
 
 Server-side logging for Node.js — Express, Fastify, NestJS, and raw HTTP servers. The SDK auto-detects Node.js, reads `process.env.FLARELOG_API_KEY` at module load (safe on Node), and uses a 5-second batch flush interval for high-throughput logging.
 

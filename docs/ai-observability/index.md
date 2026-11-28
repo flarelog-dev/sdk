@@ -1,4 +1,4 @@
-# AI Inference Observability
+# AI cost and observability
 
 > Zero-config instrumentation for AI calls — capture tokens, latency, cost, and tool calls across OpenAI, Anthropic, Cloudflare Workers AI, Vercel AI SDK, and any OpenAI-compatible gateway.
 

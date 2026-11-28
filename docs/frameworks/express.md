@@ -1,4 +1,4 @@
-# FlareLog SDK - Express Guide
+# Express
 
 Zero-config logging for [Express](https://expressjs.com/) applications. Automatically capture request logs, errors, and traces with trace IDs.
 

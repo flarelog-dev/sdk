@@ -1,12 +1,5 @@
-[**@flarelog/sdk**](../index.md)
+# Configuration
 
-***
-
-[@flarelog/sdk](../index.md) / FlareLogConfig
-
-# Interface: FlareLogConfig
-
-Defined in: [types.ts:61](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L61)
 
 Configuration options for the FlareLog client (v2 — OTel-native).
 
@@ -20,7 +13,6 @@ SDK useful out-of-the-box with zero backend setup.
 
 > `optional` **apiKey?**: `string`
 
-Defined in: [types.ts:69](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L69)
 
 Flarelog API key (optional).
 
@@ -34,7 +26,6 @@ any OTLP endpoint you configure via `transports` or env vars.
 
 > `optional` **endpoint?**: `string`
 
-Defined in: [types.ts:72](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L72)
 
 Flarelog endpoint. Defaults to https://flarelog.dev
 
@@ -44,7 +35,6 @@ Flarelog endpoint. Defaults to https://flarelog.dev
 
 > `optional` **allowInsecure?**: `boolean`
 
-Defined in: [types.ts:75](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L75)
 
 Allow insecure HTTP endpoints (not recommended). Defaults to false
 
@@ -54,7 +44,6 @@ Allow insecure HTTP endpoints (not recommended). Defaults to false
 
 > `optional` **level?**: [`LogLevel`](../api/type-aliases/LogLevel.md)
 
-Defined in: [types.ts:78](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L78)
 
 Minimum log level to send. Defaults to "DEBUG"
 
@@ -64,7 +53,6 @@ Minimum log level to send. Defaults to "DEBUG"
 
 > `optional` **batchSize?**: `number`
 
-Defined in: [types.ts:81](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L81)
 
 Number of logs to batch before sending. Defaults to 50 (Node), 1 (Worker)
 
@@ -74,7 +62,6 @@ Number of logs to batch before sending. Defaults to 50 (Node), 1 (Worker)
 
 > `optional` **flushIntervalMs?**: `number`
 
-Defined in: [types.ts:84](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L84)
 
 Flush interval in milliseconds. Defaults to 5000 (Node), 0 (Worker)
 
@@ -84,7 +71,6 @@ Flush interval in milliseconds. Defaults to 5000 (Node), 0 (Worker)
 
 > `optional` **debug?**: `boolean`
 
-Defined in: [types.ts:87](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L87)
 
 Whether to enable debug logging (OTel diag logger + extra console output). Defaults to false
 
@@ -94,7 +80,6 @@ Whether to enable debug logging (OTel diag logger + extra console output). Defau
 
 > `optional` **defaultSource?**: `string`
 
-Defined in: [types.ts:90](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L90)
 
 Default source tag for all logs
 
@@ -104,7 +89,6 @@ Default source tag for all logs
 
 > `optional` **includeTimestamps?**: `boolean`
 
-Defined in: [types.ts:93](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L93)
 
 Whether to include timestamps automatically. Defaults to true
 
@@ -114,7 +98,6 @@ Whether to include timestamps automatically. Defaults to true
 
 > `optional` **autoCapture?**: [`AutoCaptureConfig`](../api/interfaces/AutoCaptureConfig.md)
 
-Defined in: [types.ts:96](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L96)
 
 Automatic error capture configuration
 
@@ -124,7 +107,6 @@ Automatic error capture configuration
 
 > `optional` **environment?**: `string`
 
-Defined in: [types.ts:99](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L99)
 
 Environment name (e.g., "production", "staging", "development") — sets deployment.environment.name resource attr
 
@@ -134,7 +116,6 @@ Environment name (e.g., "production", "staging", "development") — sets deploym
 
 > `optional` **release?**: `string`
 
-Defined in: [types.ts:102](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L102)
 
 Release version — sets service.version resource attr
 
@@ -144,7 +125,6 @@ Release version — sets service.version resource attr
 
 > `optional` **serverName?**: `string`
 
-Defined in: [types.ts:105](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L105)
 
 Server hostname — sets host.name resource attr
 
@@ -154,7 +134,6 @@ Server hostname — sets host.name resource attr
 
 > `optional` **serviceName?**: `string`
 
-Defined in: [types.ts:108](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L108)
 
 Service name — sets service.name resource attr. Defaults to npm_package_name or "unknown_service"
 
@@ -164,7 +143,6 @@ Service name — sets service.name resource attr. Defaults to npm_package_name o
 
 > `optional` **serviceNamespace?**: `string`
 
-Defined in: [types.ts:111](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L111)
 
 Service namespace — sets service.namespace resource attr
 
@@ -174,7 +152,6 @@ Service namespace — sets service.namespace resource attr
 
 > `optional` **resourceAttributes?**: `Record`<`string`, `string`>
 
-Defined in: [types.ts:114](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L114)
 
 Extra resource attributes (in addition to OTEL_RESOURCE_ATTRIBUTES env var)
 
@@ -184,7 +161,6 @@ Extra resource attributes (in addition to OTEL_RESOURCE_ATTRIBUTES env var)
 
 > `optional` **beforeSend?**: (`log`) => `false` | [`LogEntry`](../api/interfaces/LogEntry.md)
 
-Defined in: [types.ts:117](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L117)
 
 Callback to modify or drop logs before sending. Return false to drop.
 
@@ -204,7 +180,6 @@ Callback to modify or drop logs before sending. Return false to drop.
 
 > `optional` **scrubFields?**: `string`[]
 
-Defined in: [types.ts:120](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L120)
 
 Fields to scrub from metadata (PII redaction). Defaults to common sensitive fields. Keys are matched by substring. SDK-instrumented attributes under the `gen_ai.*` and `flarelog.*` namespaces are exempt (token counts, latency, cost), so AI telemetry is never redacted.
 
@@ -214,7 +189,6 @@ Fields to scrub from metadata (PII redaction). Defaults to common sensitive fiel
 
 > `optional` **sampleRate?**: `number`
 
-Defined in: [types.ts:123](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L123)
 
 Sample rate for logs (0.0 to 1.0). Defaults to 1.0 (100%)
 
@@ -224,7 +198,6 @@ Sample rate for logs (0.0 to 1.0). Defaults to 1.0 (100%)
 
 > `optional` **maxBatchSize?**: `number`
 
-Defined in: [types.ts:126](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L126)
 
 Max in-flight buffer size. Defaults to 100
 
@@ -234,7 +207,6 @@ Max in-flight buffer size. Defaults to 100
 
 > `optional` **onDrop?**: (`droppedCount`) => `void`
 
-Defined in: [types.ts:129](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L129)
 
 Callback invoked when logs are dropped due to buffer overflow.
 
@@ -254,7 +226,6 @@ Callback invoked when logs are dropped due to buffer overflow.
 
 > `optional` **workerMode?**: `boolean`
 
-Defined in: [types.ts:132](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L132)
 
 Worker mode: auto-detects if not set. When true, uses SimpleProcessor (flush on every event).
 
@@ -264,7 +235,6 @@ Worker mode: auto-detects if not set. When true, uses SimpleProcessor (flush on 
 
 > `optional` **transports?**: [`TransportConfig`](../api/type-aliases/TransportConfig.md)[]
 
-Defined in: [types.ts:138](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L138)
 
 Explicit list of transports. Overrides env-var-based auto-detection.
 Use this when you want full control (e.g. fan-out to console + OTLP + Flarelog).
@@ -275,7 +245,6 @@ Use this when you want full control (e.g. fan-out to console + OTLP + Flarelog).
 
 > `optional` **otlpEndpoint?**: `string`
 
-Defined in: [types.ts:145](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L145)
 
 OTLP/HTTP endpoint for any OTel backend (Grafana Cloud, Honeycomb, Tempo, etc.).
 Shorthand for `transports: [{ type: "otlp", endpoint }]`.
@@ -287,7 +256,6 @@ Can also be set via OTEL_EXPORTER_OTLP_ENDPOINT env var.
 
 > `optional` **otlpHeaders?**: `Record`<`string`, `string`>
 
-Defined in: [types.ts:168](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L168)
 
 Headers for the OTLP transport (e.g. Authorization). Shorthand for transports[0].headers.
 
@@ -297,7 +265,6 @@ Headers for the OTLP transport (e.g. Authorization). Shorthand for transports[0]
 
 > `optional` **warnOnConsoleFallback?**: `boolean`
 
-Defined in: [types.ts:107](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L107)
 
 Warn to `console.warn` when the SDK falls back to `ConsoleTransport` because no backend is configured (i.e., `FLARELOG_API_KEY` and `OTEL_EXPORTER_OTLP_ENDPOINT` are both unset AND no explicit `transports` array was provided).
 
@@ -312,7 +279,6 @@ The warning is emitted at most once per `FlareLog` instance.
 
 > `optional` **ignorePaths?**: `Array`<`string` | `RegExp` | (`pathname`: `string`) => `boolean`>
 
-Defined in: [types.ts:202](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L202)
 
 Request path patterns to skip when wrapping handlers with `workerFetch()`, `pagesFunction()`, or `logger.withRequest()`.
 
@@ -331,7 +297,6 @@ Matching happens against `new URL(request.url).pathname` only — query string a
 
 > `optional` **scrubFields?**: `string[]`
 
-Defined in: [types.ts:140](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L140)
 
 Fields to scrub from metadata (PII redaction). When a key in `metadata` matches any entry in this array (substring match), its value is replaced with `"[REDACTED]"` before the log is exported. SDK-instrumented attributes under the `gen_ai.*` and `flarelog.*` namespaces are exempt so AI token/latency/cost telemetry is preserved.
 
@@ -343,7 +308,6 @@ Defaults to common sensitive fields (e.g. `password`, `secret`, `token`, `author
 
 > `optional` **onDrop?**: (`droppedCount`: `number`) => `void`
 
-Defined in: [types.ts:149](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/types.ts#L149)
 
 Callback invoked when logs are dropped due to buffer overflow (i.e. the in-flight queue exceeds `maxBatchSize`). Use this to track telemetry loss in your own metrics or alerting system.
 
