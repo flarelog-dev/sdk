@@ -14,6 +14,7 @@ import {
   wrapWorkersAI,
   AI_USER_HEADER,
   AI_FEATURE_HEADER,
+  AI_PLAN_HEADER,
 } from "../../src/ai";
 import { __setPassthroughFetch, __resetInterceptorState } from "../../src/ai/fetch-interceptor";
 import { recordToLogAttributes } from "../../src/ai/span-attributes";
@@ -95,6 +96,26 @@ describe("AI cost attribution", () => {
     expect(sentHeaders[0].get("authorization")).toBe("Bearer sk-test");
   });
 
+  it("reads and strips the plan header", async () => {
+    const { logger, entries } = captureLogger();
+    flarelogAI(logger);
+
+    await callOpenAI({ [AI_USER_HEADER]: "cus_1", [AI_PLAN_HEADER]: "pro" });
+
+    const record = aiRecord(entries);
+    expect(record.plan).toBe("pro");
+    const ai = entries.find((e) => e.metadata["flarelog.kind"] === "ai_call")!;
+    expect(ai.metadata["flarelog.ai.plan"]).toBe("pro");
+    expect(sentHeaders[0].has(AI_PLAN_HEADER)).toBe(false);
+  });
+
+  it("strips a lone plan header too", async () => {
+    const { logger } = captureLogger();
+    flarelogAI(logger);
+    await callOpenAI({ [AI_PLAN_HEADER]: "team" });
+    expect(sentHeaders[0].has(AI_PLAN_HEADER)).toBe(false);
+  });
+
   it("strips the headers from a Request object passed without init", async () => {
     const { logger, entries } = captureLogger();
     flarelogAI(logger, { propagateTrace: false });
@@ -137,12 +158,18 @@ describe("AI cost attribution", () => {
     expect(getAIContext()).toBeUndefined();
   });
 
-  it("nested withAIContext keeps the outer userId and overrides the feature", () => {
-    withAIContext({ userId: "u1", feature: "outer" }, () => {
+  it("nested withAIContext keeps the outer userId and plan and overrides the feature", () => {
+    withAIContext({ userId: "u1", plan: "pro", feature: "outer" }, () => {
       withAIContext({ feature: "inner" }, () => {
-        expect(getAIContext()).toEqual({ userId: "u1", feature: "inner" });
+        expect(getAIContext()).toEqual({ userId: "u1", plan: "pro", feature: "inner" });
       });
-      expect(getAIContext()).toEqual({ userId: "u1", feature: "outer" });
+      expect(getAIContext()).toEqual({ userId: "u1", plan: "pro", feature: "outer" });
+    });
+  });
+
+  it("a context with only a plan still counts", () => {
+    withAIContext({ plan: "free" }, () => {
+      expect(getAIContext()).toEqual({ plan: "free" });
     });
   });
 
@@ -225,10 +252,11 @@ describe("AI cost attribution", () => {
       { run: async () => ({ response: "hi", usage: { prompt_tokens: 3, completion_tokens: 2 } }) },
       logger
     );
-    await ai.run("@cf/meta/llama-3.1-8b-instruct", { prompt: "hi" }, { userId: "u_w", feature: "f_w" });
+    await ai.run("@cf/meta/llama-3.1-8b-instruct", { prompt: "hi" }, { userId: "u_w", feature: "f_w", plan: "team" });
     const record = aiRecord(entries);
     expect(record.userId).toBe("u_w");
     expect(record.feature).toBe("f_w");
+    expect(record.plan).toBe("team");
   });
 });
 
@@ -255,8 +283,10 @@ describe("attribution helpers", () => {
       latency: {},
       userId: "u1",
       feature: "chat",
+      plan: "pro",
     });
     expect(attrs["flarelog.ai.user_id"]).toBe("u1");
     expect(attrs["flarelog.ai.feature"]).toBe("chat");
+    expect(attrs["flarelog.ai.plan"]).toBe("pro");
   });
 });

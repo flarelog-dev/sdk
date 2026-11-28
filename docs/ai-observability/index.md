@@ -182,11 +182,18 @@ Every AI call produces an `AICallRecord` with these fields:
 | `streamed` | Whether the response was SSE-streamed | `flarelog.ai.streamed` |
 | `userId` | End user / customer the call is billed to | `flarelog.ai.user_id`, `user.id` |
 | `feature` | Product feature that made the call | `flarelog.ai.feature` |
+| `plan` | Customer's subscription plan, for margin per customer | `flarelog.ai.plan` |
 | `tags` | User-provided per-call tags | `flarelog.ai.tag.<key>` |
 
-## Cost per user and per feature
+## Cost and margin per customer
 
-Totals tell you what AI costs. Attribution tells you **who** and **what** is spending it, so you can spot the customer who costs more than they pay and the feature worth optimizing first. Every AI call can carry a `userId` (your end user, customer or tenant ID) and a `feature` (the product feature that made the call). The FlareLog dashboard breaks cost down by both.
+Totals tell you what AI costs. Attribution tells you **who** and **what** is spending it, so you can spot the customer who costs more than they pay and the feature worth optimizing first. Every AI call can carry:
+
+- `userId`: your end user, customer or tenant ID
+- `feature`: the product feature that made the call
+- `plan`: the customer's subscription plan, such as `free`, `pro` or `team`
+
+The FlareLog dashboard breaks cost down by customer, feature and plan. Set each plan's monthly price once in the dashboard and it shows **margin per customer** (plan price minus AI cost), with no billing integration.
 
 There are four ways to set them. When several apply, the first in this list wins.
 
@@ -196,12 +203,16 @@ There are four ways to set them. When several apply, the first in this list wins
 await ai.run("@cf/meta/llama-3.1-8b-instruct", { prompt }, { userId: user.id, feature: "summarize" });
 ```
 
-**2. Request headers** on the AI call. The SDK reads `x-flarelog-user-id` and `x-flarelog-feature`, then removes them before the request is sent, so the provider never sees them. This works in every runtime, Cloudflare Workers included, with no extra setup:
+**2. Request headers** on the AI call. The SDK reads `x-flarelog-user-id`, `x-flarelog-feature` and `x-flarelog-plan`, then removes them before the request is sent, so the provider never sees them. This works in every runtime, Cloudflare Workers included, with no extra setup:
 
 ```ts
 await openai.chat.completions.create(
   { model: "gpt-4o-mini", messages },
-  { headers: { "x-flarelog-user-id": user.id, "x-flarelog-feature": "chat" } }
+  { headers: {
+      "x-flarelog-user-id": user.id,
+      "x-flarelog-feature": "chat",
+      "x-flarelog-plan": user.plan,
+  } }
 );
 ```
 
@@ -211,7 +222,7 @@ await openai.chat.completions.create(
 import { withAIContext } from "@flarelog/sdk";
 
 app.post("/chat", (req, res) =>
-  withAIContext({ userId: req.user.id, feature: "chat" }, async () => {
+  withAIContext({ userId: req.user.id, plan: req.user.plan, feature: "chat" }, async () => {
     res.json(await openai.chat.completions.create({ model: "gpt-4o-mini", messages }));
   })
 );
@@ -228,7 +239,7 @@ const logger = flarelog({
 });
 ```
 
-Values are trimmed and capped at 128 characters. Send an ID, not an email or name: attribution is shipped with every AI call record as `flarelog.ai.user_id` and `flarelog.ai.feature` (plus `user.id` on the span).
+Values are trimmed and capped at 128 characters. Send an ID, not an email or name: attribution is shipped with every AI call record as `flarelog.ai.user_id`, `flarelog.ai.feature` and `flarelog.ai.plan` (plus `user.id` on the span).
 
 ## Configuration
 

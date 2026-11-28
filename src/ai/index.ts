@@ -176,6 +176,8 @@ export async function wrap<T>(
     userId?: string;
     /** Product feature that made the call. Overrides `withAIContext()`. */
     feature?: string;
+    /** The customer's subscription plan, for margin per customer. Overrides `withAIContext()`. */
+    plan?: string;
   }
 ): Promise<T> {
   const logger = opts.logger;
@@ -192,7 +194,7 @@ export async function wrap<T>(
     latency: {},
     tags: opts.tags,
   };
-  applyAttribution(record, resolveAttribution({ userId: opts.userId, feature: opts.feature }));
+  applyAttribution(record, resolveAttribution({ userId: opts.userId, feature: opts.feature, plan: opts.plan }));
 
   return logger.startSpan(
     `${operation} ${model}`,
@@ -272,6 +274,7 @@ export {
   getAIContext,
   AI_USER_HEADER,
   AI_FEATURE_HEADER,
+  AI_PLAN_HEADER,
 } from "./attribution";
 export type { AIAttribution } from "./attribution";
 export { lookupPrice, PRICE_TABLE, PROVIDER_FALLBACK } from "./cost-table";

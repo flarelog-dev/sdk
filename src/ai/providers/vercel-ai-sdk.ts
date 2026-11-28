@@ -65,12 +65,14 @@ export async function withFlarelog<T extends AISDKResult>(
     userId?: string;
     /** Product feature that made the call. Overrides `withAIContext()`. */
     feature?: string;
+    /** The customer's subscription plan, for margin per customer. Overrides `withAIContext()`. */
+    plan?: string;
   }
 ): Promise<T> {
   const logger = opts.logger;
   const startTime = Date.now();
   // Resolve now, while the caller's context is still active.
-  const attribution = resolveAttribution({ userId: opts.userId, feature: opts.feature });
+  const attribution = resolveAttribution({ userId: opts.userId, feature: opts.feature, plan: opts.plan });
 
   // We don't know the model/provider until the result resolves —
   // start the span now with placeholder attributes, then patch them in.

@@ -137,6 +137,13 @@ export interface AICallRecord {
    */
   feature?: string;
   /**
+   * The customer's subscription plan (e.g. "pro"). FlareLog compares the
+   * call's cost with that plan's price to show margin per customer. Set via
+   * `withAIContext()`, the `x-flarelog-plan` header, or wrapper options.
+   * Shipped as `flarelog.ai.plan`.
+   */
+  plan?: string;
+  /**
    * Set to "override" when `costUsd` came from the user's `priceOverrides`,
    * so FlareLog keeps it instead of pricing the call itself.
    */
@@ -252,7 +259,7 @@ export interface AIInstrumentationConfig {
    * flarelog({ ai: { attribution: () => ({ userId: getCurrentUserId() }) } });
    * ```
    */
-  attribution?: () => { userId?: string; feature?: string } | undefined;
+  attribution?: () => { userId?: string; feature?: string; plan?: string } | undefined;
 }
 
 /**
