@@ -62,6 +62,8 @@ export interface WrappedWorkersAI {
       userId?: string;
       /** Product feature that made the call. Overrides `withAIContext()`. */
       feature?: string;
+      /** The customer's subscription plan, for margin per customer. Overrides `withAIContext()`. */
+      plan?: string;
     }
   ): Promise<Record<string, unknown>>;
 }
@@ -93,7 +95,7 @@ export function wrapWorkersAI(
         latency: {},
         tags: options?.tags,
       };
-      applyAttribution(record, resolveAttribution({ userId: options?.userId, feature: options?.feature }));
+      applyAttribution(record, resolveAttribution({ userId: options?.userId, feature: options?.feature, plan: options?.plan }));
 
       // Use startSpan so the span is active for any nested log calls.
       return logger.startSpan(

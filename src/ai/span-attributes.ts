@@ -107,6 +107,9 @@ export function attachRecordToSpan(span: AttributeSpan, record: AICallRecord): v
   if (record.feature) {
     span.setAttribute("flarelog.ai.feature", record.feature);
   }
+  if (record.plan) {
+    span.setAttribute("flarelog.ai.plan", record.plan);
+  }
 
   // --- User-provided tags ---
   if (record.tags) {
@@ -191,6 +194,9 @@ export function recordToLogAttributes(record: AICallRecord): Record<string, unkn
   }
   if (record.feature) {
     attrs["flarelog.ai.feature"] = record.feature;
+  }
+  if (record.plan) {
+    attrs["flarelog.ai.plan"] = record.plan;
   }
   if (record.tags) {
     for (const [k, v] of Object.entries(record.tags)) {
