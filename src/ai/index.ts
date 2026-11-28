@@ -45,6 +45,7 @@ import { instrumentFetch, uninstrumentFetch } from "./fetch-interceptor";
 import type { AIInstrumentationConfig, AICallRecord } from "./types";
 import { attachRecordToSpan, recordToLogAttributes } from "./span-attributes";
 import { computeCost } from "./cost";
+import { applyAttribution, resolveAttribution } from "./attribution";
 export type { WrappedWorkersAI, WorkersAIBinding } from "./providers/workers-ai";
 
 /**
@@ -172,6 +173,10 @@ export async function wrap<T>(
     operation?: "chat" | "completion" | "embedding" | "image" | "audio" | "moderation";
     /** Per-call tags (attached as `flarelog.ai.tag.*` span attributes). */
     tags?: Record<string, string>;
+    /** End user / customer the call is billed to. Overrides `withAIContext()`. */
+    userId?: string;
+    /** Product feature that made the call. Overrides `withAIContext()`. */
+    feature?: string;
   }
 ): Promise<T> {
   const logger = opts.logger;
@@ -188,6 +193,7 @@ export async function wrap<T>(
     latency: {},
     tags: opts.tags,
   };
+  applyAttribution(record, resolveAttribution({ userId: opts.userId, feature: opts.feature }));
 
   return logger.startSpan(
     `${operation} ${model}`,
@@ -262,6 +268,13 @@ export { genericMatcher, bodyLooksLikeAI } from "./providers/generic";
 export { withFlarelog, createFlarelogAI } from "./providers/vercel-ai-sdk";
 export type { AISDKResult, AISDKModule } from "./providers/vercel-ai-sdk";
 export { computeCost, formatCost } from "./cost";
+export {
+  withAIContext,
+  getAIContext,
+  AI_USER_HEADER,
+  AI_FEATURE_HEADER,
+} from "./attribution";
+export type { AIAttribution } from "./attribution";
 export { lookupPrice, PRICE_TABLE, PROVIDER_FALLBACK } from "./cost-table";
 export { parseSSEString, readSSEStream, isStreamDone } from "./sse";
 

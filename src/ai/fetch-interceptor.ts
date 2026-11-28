@@ -52,6 +52,12 @@ import { PROVIDER_HOSTS } from "./cost-table";
 import { readSSEStream, isStreamDone } from "./sse";
 import { attachRecordToSpan, recordToLogAttributes } from "./span-attributes";
 import { activeContext, setSpan, withContext } from "../otel/context";
+import {
+  applyAttribution,
+  resolveAttribution,
+  setAttributionResolver,
+  takeAttributionHeaders,
+} from "./attribution";
 
 const MATCHERS: ProviderMatcher[] = [openaiMatcher, anthropicMatcher, genericMatcher];
 
@@ -218,6 +224,7 @@ export function instrumentFetch(
   };
 
   activeInterceptor = patchedFetch;
+  setAttributionResolver(config.attribution);
   return () => uninstrumentFetch();
 }
 
@@ -231,6 +238,7 @@ export function instrumentFetch(
  */
 export function uninstrumentFetch(): void {
   activeInterceptor = null;
+  setAttributionResolver(undefined);
 }
 
 /**
@@ -370,6 +378,11 @@ async function instrumentedCall(
   init: RequestInit | undefined,
   bodyForMatching: unknown
 ): Promise<Response> {
+  // Attribution headers are FlareLog-only: read them and drop them before
+  // anything is sent, sampled or not, so the provider never sees them.
+  const taken = takeAttributionHeaders(input, init);
+  init = taken.init;
+
   // Sampling — independent of logger-level sampling.
   if (effectiveConfig.sampleRate < 1 && Math.random() > effectiveConfig.sampleRate) {
     return passthroughFetch(input, init);
@@ -400,6 +413,7 @@ async function instrumentedCall(
     tokens: {},
     latency: {},
   };
+  applyAttribution(record, resolveAttribution(taken.attribution));
 
   // Build the span name. Use OTel GenAI convention:
   //   chat <model>   |   embedding <model>   |   etc.

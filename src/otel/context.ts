@@ -59,15 +59,33 @@ class AsyncContextManager implements ContextManager {
   }
 }
 
+type ALSConstructor = new <T>() => { getStore(): T | undefined; run<R>(store: T, callback: (...args: unknown[]) => R, ...args: unknown[]): R };
+
+/**
+ * Find an AsyncLocalStorage without importing `node:async_hooks`, so the SDK
+ * stays dependency-free and bundles for Workers and browsers unchanged:
+ *  1. `globalThis.AsyncLocalStorage` (Workers `nodejs_als`, Deno, Bun, polyfills)
+ *  2. `process.getBuiltinModule("node:async_hooks")` (Node.js 20.16+ / 22.3+,
+ *     Workers with `nodejs_compat`)
+ */
+function findAsyncLocalStorage(): ALSConstructor | undefined {
+  const g = globalThis as {
+    AsyncLocalStorage?: ALSConstructor;
+    process?: { getBuiltinModule?: (id: string) => { AsyncLocalStorage?: ALSConstructor } | undefined };
+  };
+  if (g.AsyncLocalStorage) return g.AsyncLocalStorage;
+  try {
+    return g.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 export function ensureContextManager(): ContextManager {
   if (contextManager) return contextManager;
   try {
-    const g = globalThis as { AsyncLocalStorage?: new <T>() => { getStore(): T | undefined; run<R>(store: T, callback: (...args: unknown[]) => R, ...args: unknown[]): R } };
-    if (g.AsyncLocalStorage) {
-      contextManager = new AsyncContextManager(g.AsyncLocalStorage);
-    } else {
-      contextManager = new StackContextManager();
-    }
+    const als = findAsyncLocalStorage();
+    contextManager = als ? new AsyncContextManager(als) : new StackContextManager();
   } catch {
     contextManager = new StackContextManager();
   }

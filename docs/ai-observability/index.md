@@ -178,7 +178,55 @@ Every AI call produces an `AICallRecord` with these fields:
 | `toolCalls` | Array of tool calls the model made | `flarelog.ai.tool_call_count` + `flarelog.ai.tool_call_names` |
 | `errorType` | Structured error type (e.g. `rate_limit_exceeded`) | `flarelog.ai.error_type` |
 | `streamed` | Whether the response was SSE-streamed | `flarelog.ai.streamed` |
+| `userId` | End user / customer the call is billed to | `flarelog.ai.user_id`, `user.id` |
+| `feature` | Product feature that made the call | `flarelog.ai.feature` |
 | `tags` | User-provided per-call tags | `flarelog.ai.tag.<key>` |
+
+## Cost per user and per feature
+
+Totals tell you what AI costs. Attribution tells you **who** and **what** is spending it, so you can spot the customer who costs more than they pay and the feature worth optimizing first. Every AI call can carry a `userId` (your end user, customer or tenant ID) and a `feature` (the product feature that made the call). The FlareLog dashboard breaks cost down by both.
+
+There are four ways to set them. When several apply, the first in this list wins.
+
+**1. Wrapper options** on `wrap()`, `wrapWorkersAI().run()` and `withFlarelog()`:
+
+```ts
+await ai.run("@cf/meta/llama-3.1-8b-instruct", { prompt }, { userId: user.id, feature: "summarize" });
+```
+
+**2. Request headers** on the AI call. The SDK reads `x-flarelog-user-id` and `x-flarelog-feature`, then removes them before the request is sent, so the provider never sees them. This works in every runtime, Cloudflare Workers included, with no extra setup:
+
+```ts
+await openai.chat.completions.create(
+  { model: "gpt-4o-mini", messages },
+  { headers: { "x-flarelog-user-id": user.id, "x-flarelog-feature": "chat" } }
+);
+```
+
+**3. `withAIContext()`** around a request handler. Every AI call inside inherits the attribution, and nested calls merge (an inner `feature` keeps the outer `userId`):
+
+```ts
+import { withAIContext } from "@flarelog/sdk";
+
+app.post("/chat", (req, res) =>
+  withAIContext({ userId: req.user.id, feature: "chat" }, async () => {
+    res.json(await openai.chat.completions.create({ model: "gpt-4o-mini", messages }));
+  })
+);
+```
+
+The context survives `await` where an `AsyncLocalStorage` is available: Node.js 20.16+ / 22.3+, Vercel, Bun, Deno, and Workers with the `nodejs_compat` flag. Without it, it only covers synchronous code, so use the headers instead.
+
+**4. A resolver** in the AI config, called for each AI call that none of the above attributed:
+
+```ts
+const logger = flarelog({
+  apiKey: process.env.FLARELOG_API_KEY,
+  ai: { attribution: () => ({ userId: getCurrentUserId() }) },
+});
+```
+
+Values are trimmed and capped at 128 characters. Send an ID, not an email or name: attribution is shipped with every AI call record as `flarelog.ai.user_id` and `flarelog.ai.feature` (plus `user.id` on the span).
 
 ## Configuration
 
@@ -205,6 +253,7 @@ const logger = flarelog({
       { pattern: "api.groq.com", provider: "openai" },
       { pattern: /.*\.openrouter\.ai$/, provider: "openai" },
     ],
+    attribution: () => ({ userId: getCurrentUserId() }),
   },
 });
 ```
@@ -496,7 +545,7 @@ FlareLog-specific attributes are prefixed with `flarelog.ai.*` and are what the 
 - [ ] Anthropic batch API usage reconciliation (via webhook)
 - [ ] Multi-turn conversation correlation (group calls by conversation ID)
 - [ ] Cost budget alerts (per-route, per-customer)
-- [ ] Per-customer cost allocation (multi-tenant SaaS use case)
+- [x] Per-customer cost allocation (`userId` / `feature` attribution)
 - [ ] Custom dashboards: top-100 prompts by cost, slowest completions, retry storms
 - [ ] LangChain / LlamaIndex / Mastra instrumentation wrappers
 - [ ] Auto-generated PRs from error traces (the "AI fixes it" loop)

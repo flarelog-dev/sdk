@@ -124,6 +124,18 @@ export interface AICallRecord {
    * These get attached as `flarelog.ai.tag.*` attributes for filtering.
    */
   tags?: Record<string, string>;
+  /**
+   * End user, customer or tenant the call is billed to. Set via
+   * `withAIContext()`, the `x-flarelog-user-id` header, or wrapper options.
+   * Shipped as `flarelog.ai.user_id`.
+   */
+  userId?: string;
+  /**
+   * Product feature that made the call (e.g. "chat", "summarize"). Set via
+   * `withAIContext()`, the `x-flarelog-feature` header, or wrapper options.
+   * Shipped as `flarelog.ai.feature`.
+   */
+  feature?: string;
 }
 
 export type AIOperation =
@@ -197,6 +209,18 @@ export interface AIInstrumentationConfig {
    * Useful for OpenAI-compatible gateways (e.g. Together, Groq, Anyscale).
    */
   extraProviderHosts?: Array<{ pattern: string | RegExp; provider: AIProvider }>;
+
+  /**
+   * Called for every AI call to find who to bill it to, when neither the
+   * request headers nor `withAIContext()` say. Return `undefined` to skip.
+   * Errors are swallowed — attribution never breaks the AI request.
+   *
+   * @example
+   * ```ts
+   * flarelog({ ai: { attribution: () => ({ userId: getCurrentUserId() }) } });
+   * ```
+   */
+  attribution?: () => { userId?: string; feature?: string } | undefined;
 }
 
 /**

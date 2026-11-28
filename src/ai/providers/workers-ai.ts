@@ -31,6 +31,7 @@
 import type { FlareLog } from "../../client";
 import type { AITokenUsage, AICallRecord, AIOperation } from "../types";
 import { computeCost } from "../cost";
+import { applyAttribution, resolveAttribution } from "../attribution";
 import { attachRecordToSpan, recordToLogAttributes } from "../span-attributes";
 
 /**
@@ -58,6 +59,10 @@ export interface WrappedWorkersAI {
       gateway?: { id?: string; cacheId?: string; skipCache?: boolean; cacheTtl?: number };
       /** Tags attached to the AI span (e.g. { route: "/chat", customer: "acme" }). */
       tags?: Record<string, string>;
+      /** End user / customer the call is billed to. Overrides `withAIContext()`. */
+      userId?: string;
+      /** Product feature that made the call. Overrides `withAIContext()`. */
+      feature?: string;
     }
   ): Promise<Record<string, unknown>>;
 }
@@ -89,6 +94,7 @@ export function wrapWorkersAI(
         latency: {},
         tags: options?.tags,
       };
+      applyAttribution(record, resolveAttribution({ userId: options?.userId, feature: options?.feature }));
 
       // Use startSpan so the span is active for any nested log calls.
       return logger.startSpan(

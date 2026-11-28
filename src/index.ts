@@ -61,8 +61,8 @@ export type {
 } from "./types";
 
 // AI observability (also available via @flarelog/sdk/ai)
-export { flarelogAI, wrapClient, wrap } from "./ai/index";
-export type { AIInstrumentationConfig, AIInstrumentationHandle } from "./ai/index";
+export { flarelogAI, wrapClient, wrap, withAIContext, getAIContext } from "./ai/index";
+export type { AIInstrumentationConfig, AIInstrumentationHandle, AIAttribution } from "./ai/index";
 
 // Utilities
 export { shouldLog, getLevelValue } from "./levels";
