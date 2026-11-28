@@ -1,4 +1,4 @@
-# Core API Reference
+# Logs and errors
 
 Complete reference for the FlareLog SDK core API.
 

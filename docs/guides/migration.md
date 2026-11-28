@@ -1,4 +1,4 @@
-# Migration Guide: v1 to v2
+# Migrate from v1 to v2
 
 This guide helps you migrate your applications using `@flarelog/sdk` from v1 to v2.
 

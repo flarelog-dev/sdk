@@ -1,4 +1,4 @@
-# FlareLog SDK - Quick Start
+# Installation
 
 ## Installation
 
@@ -8,7 +8,6 @@ npm install @flarelog/sdk
 
 Framework and platform integrations are included — no extra installs needed.
 
----
 
 ## Which integration do I use?
 
@@ -25,7 +24,6 @@ Framework and platform integrations are included — no extra installs needed.
 
 > **Not sure which to pick?** See the full **[Choosing an Integration](/getting-started/choosing-integration)** guide — it has a decision tree, framework-vs-platform comparison, and common confusion points.
 
----
 
 ## Quick Start by Stack
 
@@ -131,7 +129,6 @@ export default withVercelEdge(logger, async (request) => {
 });
 ```
 
----
 
 ## The `flarelog()` Factory
 

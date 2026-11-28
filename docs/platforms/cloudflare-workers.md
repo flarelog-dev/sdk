@@ -1,4 +1,4 @@
-# FlareLog SDK - Cloudflare Workers Guide
+# Cloudflare Workers
 
 Zero-config observability for Cloudflare Workers — including Workers Sites, Durable Objects, Queues, and Cron Triggers. The SDK auto-detects the Workers runtime, reads secrets from the `env` binding (not `process.env`), and flushes telemetry via `ctx.waitUntil()` so logs and traces aren't dropped when the Worker suspends.
 

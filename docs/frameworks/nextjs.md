@@ -1,4 +1,4 @@
-# FlareLog SDK - Next.js Guide
+# Next.js
 
 `@flarelog/sdk/next` provides drop-in wrappers for the three server-side runtimes you use in a Next.js app:
 

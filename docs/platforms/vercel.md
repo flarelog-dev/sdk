@@ -1,4 +1,4 @@
-# FlareLog SDK - Vercel Guide
+# Vercel
 
 Drop-in wrappers for Vercel Serverless Functions (Node.js runtime), Edge Functions, and Edge Middleware. The SDK auto-detects the Vercel platform via `VERCEL_*` env vars, reads `process.env.FLARELOG_API_KEY` at module load (safe on Vercel), and flushes telemetry before the function invocation ends.
 

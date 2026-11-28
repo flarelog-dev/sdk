@@ -1,4 +1,4 @@
-# FlareLog SDK - Advanced Features
+# Advanced features
 
 Deep-dive into FlareLog's advanced capabilities: breadcrumbs, PII scrubbing, child loggers, sampling, `beforeSend` hooks, custom spans, and multi-backend fan-out. These features work identically across all runtimes (Node, Workers, Edge, browser).
 

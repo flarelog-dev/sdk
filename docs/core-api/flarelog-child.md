@@ -1,12 +1,5 @@
-[**@flarelog/sdk**](../index.md)
+# Child loggers
 
-***
-
-[@flarelog/sdk](../index.md) / FlareLogChild
-
-# Class: FlareLogChild
-
-Defined in: [client.ts:772](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L772)
 
 `FlareLogChild` is a lightweight wrapper around the parent `FlareLog` logger that automatically merges a set of default metadata/tags into all logs emitted through it.
 
@@ -60,7 +53,6 @@ Calling `.flush()` on a child logger directly delegates to the parent logger's f
 
 > **new FlareLogChild**(`parent`, `defaults`): `FlareLogChild`
 
-Defined in: [client.ts:776](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L776)
 
 #### Parameters
 
@@ -82,7 +74,6 @@ Defined in: [client.ts:776](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **trace**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:784](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L784)
 
 #### Parameters
 
@@ -108,7 +99,6 @@ Defined in: [client.ts:784](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **debug**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:785](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L785)
 
 #### Parameters
 
@@ -134,7 +124,6 @@ Defined in: [client.ts:785](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **info**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:786](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L786)
 
 #### Parameters
 
@@ -160,7 +149,6 @@ Defined in: [client.ts:786](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **warn**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:787](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L787)
 
 #### Parameters
 
@@ -186,7 +174,6 @@ Defined in: [client.ts:787](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **error**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:788](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L788)
 
 #### Parameters
 
@@ -212,7 +199,6 @@ Defined in: [client.ts:788](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **fatal**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:789](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L789)
 
 #### Parameters
 
@@ -238,7 +224,6 @@ Defined in: [client.ts:789](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **log**(`level`, `message`, `metadata?`, `opts?`): `void`
 
-Defined in: [client.ts:791](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L791)
 
 #### Parameters
 
@@ -282,7 +267,6 @@ Defined in: [client.ts:791](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **logError**(`err`, `opts?`): `void`
 
-Defined in: [client.ts:795](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L795)
 
 #### Parameters
 
@@ -326,7 +310,6 @@ Defined in: [client.ts:795](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **addBreadcrumb**(`breadcrumb`): `void`
 
-Defined in: [client.ts:799](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L799)
 
 #### Parameters
 
@@ -348,7 +331,6 @@ Defined in: [client.ts:799](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **setUser**(`user`): `void`
 
-Defined in: [client.ts:800](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L800)
 
 #### Parameters
 
@@ -370,7 +352,6 @@ Defined in: [client.ts:800](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **setTag**(`key`, `value`): `void`
 
-Defined in: [client.ts:801](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L801)
 
 #### Parameters
 
@@ -396,7 +377,6 @@ Defined in: [client.ts:801](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **flush**(): `Promise`<`void`>
 
-Defined in: [client.ts:802](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L802)
 
 #### Returns
 
@@ -412,7 +392,6 @@ Defined in: [client.ts:802](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **child**(`defaults`): `FlareLogChild`
 
-Defined in: [client.ts:803](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L803)
 
 #### Parameters
 

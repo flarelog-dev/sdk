@@ -1,4 +1,4 @@
-# FlareLog SDK - Lovable Guide
+# Lovable
 
 [Lovable](https://lovable.dev) generates full-stack TanStack Start apps that
 deploy to **Cloudflare Workers** (not static hosting). Since May 2025 every

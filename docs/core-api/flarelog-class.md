@@ -1,12 +1,5 @@
-[**@flarelog/sdk**](../index.md)
+# FlareLog class
 
-***
-
-[@flarelog/sdk](../index.md) / FlareLog
-
-# Class: FlareLog
-
-Defined in: [client.ts:91](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L91)
 
 FlareLog — OTel-native logging client for Cloudflare Workers, Node.js, and browsers.
 
@@ -61,7 +54,6 @@ const logger = flarelog({
 
 > **new FlareLog**(`config?`): `FlareLog`
 
-Defined in: [client.ts:133](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L133)
 
 #### Parameters
 
@@ -79,7 +71,6 @@ Defined in: [client.ts:133](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > `readonly` **tracerProvider**: `object`
 
-Defined in: [client.ts:129](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L129)
 
 **`Internal`**
 
@@ -109,7 +100,6 @@ Exposed for advanced users who want to integrate with other OTel libraries
 
 > `readonly` **loggerProvider**: `LoggerProvider`
 
-Defined in: [client.ts:131](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L131)
 
 **`Internal`**
 
@@ -121,7 +111,6 @@ Exposed for advanced users who want to integrate with other OTel libraries
 
 > **trace**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:319](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L319)
 
 #### Parameters
 
@@ -143,7 +132,6 @@ Defined in: [client.ts:319](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **debug**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:323](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L323)
 
 #### Parameters
 
@@ -165,7 +153,6 @@ Defined in: [client.ts:323](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **info**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:327](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L327)
 
 #### Parameters
 
@@ -187,7 +174,6 @@ Defined in: [client.ts:327](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **warn**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:331](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L331)
 
 #### Parameters
 
@@ -209,7 +195,6 @@ Defined in: [client.ts:331](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **error**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:335](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L335)
 
 #### Parameters
 
@@ -231,7 +216,6 @@ Defined in: [client.ts:335](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **fatal**(`message`, `metadata?`): `void`
 
-Defined in: [client.ts:339](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L339)
 
 #### Parameters
 
@@ -253,7 +237,6 @@ Defined in: [client.ts:339](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **log**(`level`, `message`, `metadata?`, `opts?`): `void`
 
-Defined in: [client.ts:343](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L343)
 
 #### Parameters
 
@@ -293,7 +276,6 @@ Defined in: [client.ts:343](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **logRaw**(`entry`): `void`
 
-Defined in: [client.ts:383](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L383)
 
 #### Parameters
 
@@ -311,7 +293,6 @@ Defined in: [client.ts:383](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **logError**(`err`, `opts?`): `void`
 
-Defined in: [client.ts:391](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L391)
 
 #### Parameters
 
@@ -351,7 +332,6 @@ Defined in: [client.ts:391](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **capture**\<`T`\>(`fn`, `opts?`): `Promise`\<`T` \| `undefined`\>
 
-Defined in: [client.ts:415](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L415)
 
 #### Type Parameters
 
@@ -379,7 +359,6 @@ Defined in: [client.ts:415](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **captureSync**\<`T`\>(`fn`, `opts?`): `T` \| `undefined`
 
-Defined in: [client.ts:434](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L434)
 
 #### Type Parameters
 
@@ -407,7 +386,6 @@ Defined in: [client.ts:434](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **withRequest**\<`T`\>(`ctx`, `executionCtx`, `handler`): `Promise`\<`T`\>
 
-Defined in: [client.ts:464](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L464)
 
 Wrap a request handler with an OTel SERVER span.
 
@@ -450,7 +428,6 @@ Wrap a request handler with an OTel SERVER span.
 
 > **startSpan**\<`T`\>(`name`, `fn`, `opts?`): `Promise`\<`T`\>
 
-Defined in: [client.ts:541](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L541)
 
 Manually start a span. Returns the span and a wrapped function that ends
 the span and flushes telemetry.
@@ -502,7 +479,6 @@ return logger.startSpan("process-payment", async (span) => {
 
 > **injectTraceContext**(`headers`): `Headers`
 
-Defined in: [client.ts:573](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L573)
 
 Inject the current trace context into outgoing request headers.
 Use this when calling other services via fetch() or service bindings
@@ -524,7 +500,6 @@ so the trace continues across the call boundary.
 
 > **getActiveTraceId**(): `string` \| `undefined`
 
-Defined in: [client.ts:578](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L578)
 
 Get the active trace ID (or undefined if no span is active).
 
@@ -538,7 +513,6 @@ Get the active trace ID (or undefined if no span is active).
 
 > **getActiveSpanId**(): `string` \| `undefined`
 
-Defined in: [client.ts:583](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L583)
 
 Get the active span ID (or undefined if no span is active).
 
@@ -552,7 +526,6 @@ Get the active span ID (or undefined if no span is active).
 
 > **addBreadcrumb**(`breadcrumb`): `void`
 
-Defined in: [client.ts:591](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L591)
 
 #### Parameters
 
@@ -570,7 +543,6 @@ Defined in: [client.ts:591](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **setUser**(`user`): `void`
 
-Defined in: [client.ts:596](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L596)
 
 #### Parameters
 
@@ -588,7 +560,6 @@ Defined in: [client.ts:596](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **setTag**(`key`, `value`): `void`
 
-Defined in: [client.ts:600](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L600)
 
 #### Parameters
 
@@ -610,7 +581,6 @@ Defined in: [client.ts:600](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **child**(`defaults`): [`FlareLogChild`](flarelog-child.md)
 
-Defined in: [client.ts:604](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L604)
 
 #### Parameters
 
@@ -628,7 +598,6 @@ Defined in: [client.ts:604](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **workerFetch**\<`T`\>(`handler`): [`WorkerFetchHandler`](../api/type-aliases/WorkerFetchHandler.md)\<`T`\>
 
-Defined in: [client.ts:612](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L612)
 
 #### Type Parameters
 
@@ -652,7 +621,6 @@ Defined in: [client.ts:612](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **wrapWorker**(`WorkerCtor`): (`scriptURL`, `options?`) => `Worker`
 
-Defined in: [client.ts:616](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L616)
 
 #### Parameters
 
@@ -670,7 +638,6 @@ Defined in: [client.ts:616](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **installConsoleHooks**(`opts?`): () => `void`
 
-Defined in: [client.ts:620](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L620)
 
 #### Parameters
 
@@ -688,7 +655,6 @@ Defined in: [client.ts:620](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **installGlobalHandlers**(`opts?`): () => `void`
 
-Defined in: [client.ts:633](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L633)
 
 #### Parameters
 
@@ -712,7 +678,6 @@ Defined in: [client.ts:633](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **flush**(): `Promise`\<`void`\>
 
-Defined in: [client.ts:694](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L694)
 
 #### Returns
 
@@ -724,7 +689,6 @@ Defined in: [client.ts:694](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **destroy**(): `Promise`\<`void`\>
 
-Defined in: [client.ts:698](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L698)
 
 #### Returns
 
@@ -736,7 +700,6 @@ Defined in: [client.ts:698](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94
 
 > **_getTransports**(): [`Transport`](../api/interfaces/Transport.md)[]
 
-Defined in: [client.ts:763](https://github.com/flarelog-dev/sdk/blob/b25f63c8f94fe20fac5abbce1af1e044d5a0a23a/src/client.ts#L763)
 
 **`Internal`**
 

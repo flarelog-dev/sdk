@@ -1,4 +1,4 @@
-# FlareLog SDK - TanStack Start Guide
+# TanStack Start
 
 Zero-config logging for TanStack Start applications. Automatically capture request logs, errors, and performance metrics with trace IDs.
 

@@ -1,4 +1,4 @@
-# FlareLog SDK - Hono Guide
+# Hono
 
 Zero-config logging for [Hono](https://hono.dev) applications. Automatically
 capture request logs, errors, and traces with trace IDs — on Cloudflare
