@@ -22,7 +22,7 @@ Framework and platform integrations are included — no extra installs needed.
 | **Vercel** (standalone API, Edge, Middleware) | `@flarelog/sdk/vercel` | `withVercelServerless` + `withVercelEdge` |
 | **No framework / custom** | `@flarelog/sdk` | Core `flarelog()` factory, spans, `logError`, breadcrumbs |
 
-> **Not sure which to pick?** See the full **[Choosing an Integration](/getting-started/choosing-integration)** guide — it has a decision tree, framework-vs-platform comparison, and common confusion points.
+> **Not sure which to pick?** See **[Ways to connect](/getting-started/choosing-integration)**. It also covers the no-code options for Vercel, Cloudflare and Supabase.
 
 
 ## Quick Start by Stack

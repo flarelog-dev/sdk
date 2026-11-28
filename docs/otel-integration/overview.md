@@ -1,4 +1,4 @@
-# OpenTelemetry Integration
+# OpenTelemetry
 
 FlareLog SDK v2 is built on top of OpenTelemetry. While the SDK works out-of-the-box with zero OTel knowledge, understanding the OTel integration helps you leverage advanced features.
 
@@ -11,6 +11,25 @@ OpenTelemetry (OTel) is an industry-standard, vendor-neutral observability frame
 - **Metrics**: Numerical measurements of performance over time (not currently emitted by this SDK).
 
 FlareLog uses OTel under the hood to standardize logs and traces, ensuring your telemetry is forward-compatible with any OTel collector (like Grafana Cloud, Honeycomb, Datadog, or an OpenTelemetry Collector).
+
+## Send from an existing OpenTelemetry setup {#otlp-endpoint}
+
+Already instrumented with OpenTelemetry? Point your OTLP exporter at FlareLog. No FlareLog SDK needed.
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=https://flarelog.dev/api
+OTEL_EXPORTER_OTLP_PROTOCOL=http/json
+OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer fl_your_api_key"
+```
+
+| Signal | Endpoint |
+|---|---|
+| Logs | `https://flarelog.dev/api/v1/logs` |
+| Traces | `https://flarelog.dev/api/v1/traces` |
+
+- FlareLog accepts OTLP over HTTP with **JSON** encoding. Protobuf isn't supported, so set the protocol to `http/json`.
+- Authenticate with a project API key in the `Authorization: Bearer` header. Create one in your project's **Settings → API keys**.
+- Spans that follow the OpenTelemetry GenAI conventions (`gen_ai.*`) are priced on arrival, so AI cost shows up in the dashboard like it does with the SDK.
 
 ---
 

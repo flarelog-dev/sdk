@@ -4,6 +4,38 @@ Drop-in wrappers for Vercel Serverless Functions (Node.js runtime), Edge Functio
 
 > **Using Next.js on Vercel?** Use the [Next.js integration](/frameworks/nextjs) instead — it works on Vercel and any other hosting platform. This guide is for standalone `api/` routes, Edge Functions, and Middleware that don't use Next.js.
 
+## No code: Vercel log drain {#vercel-drain}
+
+On Vercel Pro and Enterprise teams, a log drain sends your functions' logs to FlareLog with no SDK and no code change. Log lines and failed requests arrive as FlareLog issues.
+
+### One click
+
+1. In your FlareLog project, open **Settings → Connect → Vercel**.
+2. Select **Install on Vercel**, or go straight to the [FlareLog integration](https://vercel.com/integrations/flarelog/new).
+3. Pick your FlareLog project when Vercel asks where to send logs.
+
+The integration adds the drain for you.
+
+### By hand
+
+1. In Vercel, open **Team Settings → Drains**, select **Add Drain** and choose **Logs**.
+2. Pick your projects and the **function**, **edge** and **build** sources. Static files and redirects aren't needed.
+3. Choose **Custom Endpoint**, JSON or NDJSON, and this URL:
+
+   ```
+   https://flarelog.dev/api/v1/drains/vercel
+   ```
+
+4. Under **Custom Headers**, add `Authorization: Bearer <your FlareLog API key>`. Create a key in your project's **Settings → API keys**.
+
+### What FlareLog keeps
+
+- Log lines and failed requests.
+- Routine request logs are skipped, so they don't count toward your plan.
+- Visitor IP addresses and user agents aren't stored.
+
+AI cost and tokens aren't in Vercel's logs. To track them, also add the SDK below with `ai: true`. On Vercel's Hobby plan, which has no drains, the SDK is the way to connect.
+
 ## Quick Start (3 lines)
 
 ### Serverless Functions (Node.js runtime)
