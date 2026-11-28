@@ -127,6 +127,16 @@
         "default": "./dist/ai/index.cjs"
       }
     },
+    "./ai/prices": {
+      "import": {
+        "types": "./dist/ai/prices.d.ts",
+        "default": "./dist/ai/prices.js"
+      },
+      "require": {
+        "types": "./dist/ai/prices.d.cts",
+        "default": "./dist/ai/prices.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

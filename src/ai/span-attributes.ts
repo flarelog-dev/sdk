@@ -69,6 +69,12 @@ export function attachRecordToSpan(span: AttributeSpan, record: AICallRecord): v
   if (record.costUsd !== undefined) {
     span.setAttribute("flarelog.ai.cost_usd", record.costUsd);
   }
+  if (record.costSource) {
+    span.setAttribute("flarelog.ai.cost_source", record.costSource);
+  }
+  if (record.costMultiplier !== undefined) {
+    span.setAttribute("flarelog.ai.cost_multiplier", record.costMultiplier);
+  }
   if (record.status !== undefined) {
     span.setAttribute("flarelog.ai.status_code", record.status);
   }
@@ -154,6 +160,12 @@ export function recordToLogAttributes(record: AICallRecord): Record<string, unkn
   }
   if (record.costUsd !== undefined) {
     attrs["flarelog.ai.cost_usd"] = record.costUsd;
+  }
+  if (record.costSource) {
+    attrs["flarelog.ai.cost_source"] = record.costSource;
+  }
+  if (record.costMultiplier !== undefined) {
+    attrs["flarelog.ai.cost_multiplier"] = record.costMultiplier;
   }
   if (record.status !== undefined) {
     attrs["flarelog.ai.status_code"] = record.status;

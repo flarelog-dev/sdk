@@ -42,8 +42,9 @@ FLARELOG_API_KEY=fl_your_key
 
 Zero-config instrumentation for OpenAI, Anthropic, Cloudflare Workers AI,
 Vercel AI SDK, and any OpenAI-compatible gateway. Captures tokens, latency,
-cost in USD, tool calls, and errors — viewable in the
-[AI observability dashboard](https://flarelog.dev/ai-observability).
+tool calls, and errors; FlareLog prices each call in USD when it arrives, so
+the SDK ships no price table and old installs never report stale prices.
+Viewable in the [AI observability dashboard](https://flarelog.dev/ai-observability).
 
 ```typescript
 import { flarelog } from "@flarelog/sdk";
@@ -65,6 +66,10 @@ const logger = flarelog({
   },
 });
 ```
+
+Sending to another OTLP backend instead of FlareLog? Price calls in your app
+with the opt-in table: `import { computeCost } from "@flarelog/sdk/ai/prices"`
+and pass `ai: { pricing: computeCost }`.
 
 You can also use `flarelogAI` directly (re-exported from the main package):
 

@@ -40,6 +40,7 @@ import type { FlareLog } from "../client";
 import type {
   AIInstrumentationConfig,
   AICallRecord,
+  AIOperation,
   AIProvider,
   AITokenUsage,
   ProviderMatcher,
@@ -47,8 +48,8 @@ import type {
 import { openaiMatcher } from "./providers/openai";
 import { anthropicMatcher } from "./providers/anthropic";
 import { genericMatcher, bodyLooksLikeAI } from "./providers/generic";
-import { computeCost } from "./cost";
-import { PROVIDER_HOSTS } from "./cost-table";
+import { costFromPrice, lookupOverride } from "./cost-math";
+import { PROVIDER_HOSTS } from "./provider-hosts";
 import { readSSEStream, isStreamDone } from "./sse";
 import { attachRecordToSpan, recordToLogAttributes } from "./span-attributes";
 import { activeContext, setSpan, withContext } from "../otel/context";
@@ -450,14 +451,7 @@ async function instrumentedCall(
         record.latency.tokensPerSecond = (record.tokens.output / genTime) * 1000;
       }
     }
-    record.costUsd = computeCost(
-      model,
-      matcher.name as AIProvider,
-      record.tokens,
-      operation,
-      config.priceOverrides,
-      effectiveConfig.costMultiplier
-    );
+    priceRecord(record, model, matcher.name as AIProvider, operation, config, effectiveConfig.costMultiplier);
   };
 
   /** End the span and emit the structured success log (best-effort flush). */
@@ -803,4 +797,39 @@ function extractCompletionSample(body: Record<string, unknown>, maxChars: number
 function truncate(s: string, max: number): string {
   if (s.length <= max) return s;
   return s.slice(0, max) + "…";
+}
+
+/**
+ * Cost the SDK reports for a call. FlareLog prices calls on ingest, so by
+ * default only the user's own `priceOverrides` are applied here (marked so
+ * the server keeps them); `config.pricing` opts back into local pricing.
+ */
+function priceRecord(
+  record: AICallRecord,
+  /** Model as requested: what users key `priceOverrides` by (the response may add a date suffix). */
+  model: string,
+  provider: AIProvider,
+  operation: AIOperation,
+  config: AIInstrumentationConfig,
+  multiplier: number
+): void {
+  if (multiplier !== 1) record.costMultiplier = multiplier;
+
+  const override = lookupOverride(model, config.priceOverrides) ?? lookupOverride(record.model, config.priceOverrides);
+  if (override) {
+    record.costUsd = costFromPrice(override, provider, record.tokens, operation, multiplier);
+    if (record.costUsd !== undefined) record.costSource = "override";
+    return;
+  }
+
+  if (config.pricing) {
+    try {
+      const cost = config.pricing(model, provider, record.tokens, operation);
+      if (typeof cost === "number" && Number.isFinite(cost)) {
+        record.costUsd = Math.round(cost * multiplier * 1e8) / 1e8;
+      }
+    } catch {
+      // A throwing pricing hook must never break the caller's AI request.
+    }
+  }
 }
