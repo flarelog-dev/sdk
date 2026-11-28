@@ -92,6 +92,26 @@ await fetch("https://api.openai.com/v1/chat/completions", {
 });
 ```
 
+### Cost per user and per feature
+
+Find out which customer and which feature is spending your AI budget. Tag a
+call with headers (stripped before the request leaves, works on every runtime):
+
+```typescript
+await openai.chat.completions.create(
+  { model: "gpt-4o-mini", messages },
+  { headers: { "x-flarelog-user-id": user.id, "x-flarelog-feature": "chat" } }
+);
+```
+
+Or wrap a whole request handler:
+
+```typescript
+import { withAIContext } from "@flarelog/sdk";
+
+await withAIContext({ userId: user.id, feature: "chat" }, () => handleChat(req));
+```
+
 See the [AI Observability guide](docs/ai-observability/) for the full docs.
 
 ---
@@ -104,6 +124,7 @@ See the [AI Observability guide](docs/ai-observability/) for the full docs.
 - **Auto-detection** — environment, release, platform
 - **OTLP-compatible** — ships to Grafana, Honeycomb, Datadog, or any OTLP backend
 - **AI inference observability** — zero-config token, cost, and latency tracking for OpenAI, Anthropic, Workers AI, Vercel AI SDK, and any OpenAI-compatible gateway
+- **AI cost per user and per feature** — attribute every AI call to a customer and a feature
 
 ---
 

@@ -93,7 +93,16 @@ export function attachRecordToSpan(span: AttributeSpan, record: AICallRecord): v
     );
   }
 
-// --- User-provided tags ---
+  // --- Cost attribution ---
+  if (record.userId) {
+    span.setAttribute("flarelog.ai.user_id", record.userId);
+    span.setAttribute("user.id", record.userId);
+  }
+  if (record.feature) {
+    span.setAttribute("flarelog.ai.feature", record.feature);
+  }
+
+  // --- User-provided tags ---
   if (record.tags) {
     for (const [k, v] of Object.entries(record.tags)) {
       span.setAttribute(`flarelog.ai.tag.${k}`, v);
@@ -164,6 +173,12 @@ export function recordToLogAttributes(record: AICallRecord): Record<string, unkn
   if (record.toolCalls && record.toolCalls.length > 0) {
     attrs["flarelog.ai.tool_call_count"] = record.toolCalls.length;
     attrs["flarelog.ai.tool_call_names"] = record.toolCalls.map((t) => t.name);
+  }
+  if (record.userId) {
+    attrs["flarelog.ai.user_id"] = record.userId;
+  }
+  if (record.feature) {
+    attrs["flarelog.ai.feature"] = record.feature;
   }
   if (record.tags) {
     for (const [k, v] of Object.entries(record.tags)) {

@@ -40,6 +40,7 @@ import type { FlareLog } from "../../client";
 import type { AICallRecord, AIProvider } from "../types";
 import { attachRecordToSpan, recordToLogAttributes } from "../span-attributes";
 import { computeCost } from "../cost";
+import { applyAttribution, resolveAttribution } from "../attribution";
 
 /**
  * Wrap a Vercel AI SDK promise (from `generateText`, `streamText`,
@@ -61,10 +62,16 @@ export async function withFlarelog<T extends AISDKResult>(
     tags?: Record<string, string>;
     /** Provider hint (used for cost lookup). Auto-detected from the model ID if omitted. */
     provider?: AIProvider;
+    /** End user / customer the call is billed to. Overrides `withAIContext()`. */
+    userId?: string;
+    /** Product feature that made the call. Overrides `withAIContext()`. */
+    feature?: string;
   }
 ): Promise<T> {
   const logger = opts.logger;
   const startTime = Date.now();
+  // Resolve now, while the caller's context is still active.
+  const attribution = resolveAttribution({ userId: opts.userId, feature: opts.feature });
 
   // We don't know the model/provider until the result resolves —
   // start the span now with placeholder attributes, then patch them in.
@@ -94,6 +101,7 @@ export async function withFlarelog<T extends AISDKResult>(
           },
           tags: opts.tags,
         };
+        applyAttribution(record, attribution);
 
         // Streamed responses have a `streamed` flag (true for streamText).
         if ((result as { stream?: boolean }).stream) {
@@ -123,6 +131,7 @@ logger.info(`AI call: ${modelId}`, {
           errorMessage: err instanceof Error ? err.message : String(err),
           tags: opts.tags,
         };
+        applyAttribution(record, attribution);
         attachRecordToSpan(span, record);
         span.recordException(err as Error);
 
