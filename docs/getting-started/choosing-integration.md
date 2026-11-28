@@ -1,65 +1,53 @@
-# Choose an integration
+# Choose how to connect
 
-Not sure which FlareLog integration to use? This guide will help you decide.
+There are five ways to get your app's data into FlareLog. Four of them need no code. Only the SDK, or OpenTelemetry AI spans, tracks AI cost and margin per customer.
 
-## Quick Decision Tree
+## 1. Pick a way to connect
 
+| Way to connect | Code change | What you get | Best for |
+|---|---|---|---|
+| **[SDK](#sdk)** | One `npm install` | AI cost and margin per customer, errors, logs, traces | Every app, and the only full option on Vercel's Hobby plan |
+| **[Cloudflare log export](/platforms/cloudflare-workers#cloudflare-export)** | None, one click | Console output, uncaught exceptions, failed invocations | Any Worker, including Rust (workers-rs) Workers |
+| **[Vercel log drain](/platforms/vercel#vercel-drain)** | None, one click | Function and edge logs, failed requests | Vercel Pro and Enterprise teams |
+| **[Supabase log drain](/platforms/supabase)** | None, one click | Database errors, Edge Function output, failed requests | Supabase Pro plan and above |
+| **[OpenTelemetry](/otel-integration/overview#otlp-endpoint)** | Point your exporter at FlareLog | Logs and traces, plus AI cost if you send GenAI spans | Apps already instrumented with OpenTelemetry |
+
+You'll find every option in your FlareLog project under **Settings → Connect**.
+
+::: tip You can combine them
+A no-code drain catches everything your platform logs, including crashes the SDK never sees. Add the SDK on top to track AI calls and their cost per customer. Both send to the same project.
+:::
+
+## 2. If you use the SDK, pick your integration {#sdk}
+
+Install once:
+
+```bash
+npm install @flarelog/sdk
 ```
-Are you using a framework?
-├── Yes
-│   ├── [Express](/frameworks/express)    → `@flarelog/sdk/express`
-│   ├── [Hono](/frameworks/hono)       → `@flarelog/sdk/hono`
-│   ├── [Next.js](/frameworks/nextjs)    → `@flarelog/sdk/next`
-│   ├── [React](/guides/browser)      → `@flarelog/sdk/react`
-│   └── [TanStack](/frameworks/tanstack-start)   → `@flarelog/sdk/tanstack-start`
-└── No (plain handler)
-    ├── [Cloudflare Workers](/platforms/cloudflare-workers) → `@flarelog/sdk/cf-workers`
-    ├── [Vercel Serverless](/platforms/vercel)  → `@flarelog/sdk/vercel (withVercelServerless)`
-    ├── [Vercel Edge](/platforms/vercel)        → `@flarelog/sdk/vercel (withVercelEdge)`
-    └── [Node.js / other](/guides/nodejs)    → `@flarelog/sdk` (core)
-```
 
-## Integration Reference
+Then use the integration for your framework. If you don't use a framework, use the one for your platform.
 
 | Your stack | Import | What you get |
 |---|---|---|
-| **[Express](/frameworks/express)** | `@flarelog/sdk/express` | `expressMiddleware` + `expressErrorHandler`, `req.logger` |
+| **[Next.js](/frameworks/nextjs)** | `@flarelog/sdk/next` | `withFlareLog`, `req.logger` and `req.traceId` |
 | **[Hono](/frameworks/hono)** | `@flarelog/sdk/hono` | `honoMiddleware`, `c.get("logger")` |
-| **[Next.js](/frameworks/nextjs)** (API routes) | `@flarelog/sdk/next` | `withFlareLog`, `req.logger` + `req.traceId` |
+| **[Express](/frameworks/express)** | `@flarelog/sdk/express` | `expressMiddleware` and `expressErrorHandler`, `req.logger` |
+| **[TanStack Start](/frameworks/tanstack-start)** (and [Lovable](/platforms/lovable)) | `@flarelog/sdk/tanstack-start` | Request middleware that reads Worker env bindings |
 | **[React](/guides/browser)** (browser) | `@flarelog/sdk/react` | `FlareLogErrorBoundary`, `useFlareLog` hook |
-| **[TanStack Start](/frameworks/tanstack-start)** | `@flarelog/sdk/tanstack-start` | Server function + client wrappers |
-| **[Cloudflare Workers](/platforms/cloudflare-workers)** (plain) | `@flarelog/sdk/cf-workers` | `workerFetch`, full OTel spans, `ctx.waitUntil` flush |
-| **[Vercel](/platforms/vercel)** (standalone API, Edge, Middleware) | `@flarelog/sdk/vercel` | `withVercelServerless` + `withVercelEdge` |
-| **No framework / custom** | `@flarelog/sdk` | Core `flarelog()` factory, spans, `logError`, breadcrumbs |
+| **[Cloudflare Workers](/platforms/cloudflare-workers)** (no framework) | `@flarelog/sdk/cf-workers` | `workerFetch`, OTel spans, `ctx.waitUntil` flush |
+| **[Vercel](/platforms/vercel)** (no Next.js) | `@flarelog/sdk/vercel` | `withVercelServerless` and `withVercelEdge` |
+| **[Node.js](/guides/nodejs)**, [Bun, Deno and others](/guides/runtimes) | `@flarelog/sdk` | The core `flarelog()` logger |
 
-## Common Confusion Points
+Every integration tracks AI calls when you pass `ai: true`. See the [quickstart](/getting-started/quickstart) to tag calls with the customer and plan.
 
-- **"Next.js on Vercel"** → Use `@flarelog/sdk/next`. The Next.js integration works on any hosting platform; Vercel is just deployment.
-- **"React on Vercel"** → Use `@flarelog/sdk/react` for the client side, `@flarelog/sdk/next` for API routes.
-- **"Vercel without Next.js"** → Use `@flarelog/sdk/vercel` for standalone `api/` routes, Edge Functions, and Middleware.
-- **"Hono on Cloudflare Workers"** → Use `@flarelog/sdk/hono` for the middleware. Optionally pair with `@flarelog/sdk/cf-workers` for `workerFetch`.
+## Common questions
 
-> **Rule of thumb**: Pick the **framework** integration first. Only reach for the **platform** integration (`cf-workers`, `vercel`) when you don't use a framework or need platform-specific features like OTel span auto-creation or execution-context flushing.
+- **Next.js on Vercel?** Use `@flarelog/sdk/next`. It works on any host; Vercel is only where it runs.
+- **React on Vercel?** Use `@flarelog/sdk/react` in the browser and `@flarelog/sdk/next` for API routes.
+- **Vercel without Next.js?** Use `@flarelog/sdk/vercel` for standalone `api/` routes, Edge Functions and Middleware.
+- **Hono on Cloudflare Workers?** Use `@flarelog/sdk/hono`. Add `@flarelog/sdk/cf-workers` only if you also want `workerFetch`.
+- **Express on Vercel?** Use `@flarelog/sdk/express`. It runs on Node.js under the hood.
+- **Workers written in Rust?** The SDK is JavaScript only. Use the [Cloudflare log export](/platforms/cloudflare-workers#cloudflare-export), which works for any Worker.
 
-## Framework vs Platform Integrations
-
-Understanding the difference helps you pick the right one:
-
-| | Framework integrations | Platform integrations |
-|---|---|---|
-| **Examples** | `/express`, `/hono`, `/next`, `/react`, `/tanstack-start` | `/cf-workers`, `/vercel` |
-| **Tied to** | A web framework | A deployment runtime |
-| **Works on** | Any platform that runs the framework | Only the specific platform |
-| **What they do** | Attach logger to framework objects (`req.logger`, `c.get("logger")`) | OTel span creation, execution-context flushing, env detection |
-| **When to use** | You're using that framework (always preferred) | You're writing raw handlers without a framework |
-
-### Overlap examples
-
-| Scenario | Use | Reason |
-|---|---|---|
-| Next.js on Vercel | `/next` | Framework integration is the right abstraction |
-| Next.js on a VPS | `/next` | Same — framework integration is platform-agnostic |
-| Hono on Cloudflare Workers | `/hono` | Framework integration; Hono runs natively on Workers |
-| Plain Worker (no framework) | `/cf-workers` | Need platform-specific `workerFetch` + `ctx.waitUntil` |
-| Vercel API route (no Next.js) | `/vercel` | Need platform-specific Serverless/Edge wrappers |
-| Express on Vercel Serverless | `/express` | Framework integration; runs on Node.js under the hood |
+> **Rule of thumb:** pick the framework integration first. Use a platform integration (`cf-workers`, `vercel`) only for handlers that don't use a framework.

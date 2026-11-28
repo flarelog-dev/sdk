@@ -10,7 +10,7 @@ hero:
       text: Quickstart (5 min)
       link: /getting-started/quickstart
     - theme: alt
-      text: Choose an integration
+      text: Ways to connect
       link: /getting-started/choosing-integration
 
 features:
@@ -19,9 +19,9 @@ features:
     link: /ai-observability/#cost-and-margin-per-customer
     linkText: Tag your AI calls
   - title: Works with your stack
-    details: Node.js, Next.js, Vercel, Cloudflare Workers, Hono, Express, TanStack Start, Lovable and the browser.
+    details: Node.js, Next.js, Vercel, Cloudflare Workers, Hono, Express, TanStack Start, Lovable and the browser. Or connect Vercel, Cloudflare or Supabase with no code.
     link: /getting-started/choosing-integration
-    linkText: Pick your integration
+    linkText: Ways to connect
   - title: Errors and logs
     details: console.error and uncaught errors are captured on their own. Add structured logs, breadcrumbs and child loggers when you need them.
     link: /core-api/
