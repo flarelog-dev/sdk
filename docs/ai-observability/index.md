@@ -100,6 +100,8 @@ Then open the **AI observability dashboard** at [flarelog.dev/ai-observability](
 
 > **Streaming?** For OpenAI-compatible providers, set `stream_options: { include_usage: true }` on streaming requests so token counts are captured. Anthropic and Workers AI capture usage automatically. See [Streaming & Token Usage](streaming-tokens).
 
+> **No OpenAI key yet?** [Try it with mocked calls](try-without-a-key) to see cost per customer in the dashboard without spending anything.
+
 ## How fetch interception works
 
 FlareLog uses an **inert pre-wrapper** pattern to ensure interception works even when AI SDK clients (OpenAI, Anthropic) are constructed before `flarelogAI()` or `ai: true` is used.

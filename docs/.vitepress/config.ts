@@ -55,6 +55,7 @@ export default defineConfig({
           { text: 'Overview', link: '/ai-observability/' },
           { text: 'Cost per customer', link: '/ai-observability/#cost-and-margin-per-customer' },
           { text: 'Streaming & tokens', link: '/ai-observability/streaming-tokens' },
+          { text: 'Try without an OpenAI key', link: '/ai-observability/try-without-a-key' },
         ]
       },
       {
