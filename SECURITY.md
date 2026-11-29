@@ -75,6 +75,19 @@ We provide security fixes for the following versions of `@flarelog/sdk`:
 
 Only the latest minor release of the current major line receives active security patches. When a new minor is released, the previous minor enters a 30-day grace period during which critical fixes may be backported at our discretion.
 
+## What the published package does at runtime
+
+For anyone auditing `@flarelog/sdk` (for example after a Socket or npm audit report):
+
+- **Dependencies:** none. `next`, `react` and `@tanstack/react-start` are optional peer dependencies used only by their framework adapters.
+- **Install scripts:** none. Nothing runs on `npm install`.
+- **No `eval`, no `new Function`**, no filesystem access and no child processes.
+- **Network:** `fetch` POSTs to the ingestion endpoint you configure. The default is `https://flarelog.dev`; `OTEL_EXPORTER_OTLP_*` or the `endpoint` option point it elsewhere. No other hosts are contacted.
+- **Environment variables read:** `FLARELOG_API_KEY`, `FLARELOG_ENDPOINT`, `FLARELOG_ENVIRONMENT`, `FLARELOG_RELEASE`, `FLARELOG_SERVER_NAME`, the standard `OTEL_*` exporter and resource variables, `NODE_ENV`, `NO_COLOR`, and platform metadata (`VERCEL_*`, `CF_PAGES_COMMIT_SHA`) for release and environment tags.
+- **Dynamic import:** on Cloudflare Workers the SDK loads the runtime module `cloudflare:workers` to read `env` bindings. The specifier is built at runtime so bundlers don't try to resolve it; on other runtimes the import fails and is ignored.
+- **Global `fetch`:** importing the main entry or `@flarelog/sdk/ai` replaces `globalThis.fetch` with a wrapper that forwards every call unchanged. It only records AI provider calls once AI tracking is enabled (`ai: true` or `instrumentFetch()`), and it never changes requests or responses.
+- **Global handlers:** with auto-capture enabled, the SDK listens for uncaught errors and unhandled rejections and wraps `console` methods to forward their output. Each hook returns a cleanup function.
+
 ## Security-relevant configuration
 
 When deploying FlareLog, review the following configuration knobs. Misconfiguration of any of these can weaken the security posture of your application:
