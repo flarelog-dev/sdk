@@ -237,7 +237,7 @@ It runs inside the Next.js server, so it works the same on Vercel, Docker, a VPS
 
 ## TypeScript
 
-`@flarelog/sdk/next` does not import `next` at runtime, so it stays zero-dependency even after the optional peer dependency. If you want full framework types in your handler signature, import them from `next` as usual:
+`@flarelog/sdk/next` never imports `next`, so it doesn't list it as a dependency and works with any Next.js version from 13 on. If you want full framework types in your handler signature, import them from `next` as usual:
 
 ```typescript
 import type { NextApiRequest, NextApiResponse } from "next";

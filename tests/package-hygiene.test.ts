@@ -35,4 +35,18 @@ describe("package hygiene", () => {
     expect(pkg.files).toContain("!dist/**/*.map");
     expect(pkg.dependencies ?? {}).toEqual({});
   });
+
+  it("only declares peer dependencies that src actually imports", () => {
+    // Scanners count every peer's dependency tree against this package, so
+    // an unused peer only adds risk. Type-only imports don't count.
+    const pkg = JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8")) as {
+      peerDependencies?: Record<string, string>;
+    };
+    const code = files.map((file) => stripComments(readFileSync(file, "utf8"))).join("\n");
+    const unused = Object.keys(pkg.peerDependencies ?? {}).filter((name) => {
+      const escaped = name.replace(/[/.]/g, "\\$&");
+      return !new RegExp(`^import (?!type )[^;]*from ["']${escaped}(/[^"']*)?["']`, "m").test(code);
+    });
+    expect(unused).toEqual([]);
+  });
 });
