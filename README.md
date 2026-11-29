@@ -128,7 +128,7 @@ See the [AI Observability guide](docs/ai-observability/) for the full docs.
 
 ## Features
 
-- **Zero dependencies** — nothing to audit, nothing to conflict
+- **Zero dependencies** — no install scripts, no `eval`; see [what the package does at runtime](SECURITY.md#what-the-published-package-does-at-runtime)
 - **Any JavaScript runtime** — Cloudflare Workers, Vercel, Node.js, browsers
 - **W3C trace propagation** — distributed tracing across services
 - **Auto-detection** — environment, release, platform

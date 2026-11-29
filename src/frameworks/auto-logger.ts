@@ -42,10 +42,9 @@ let _cachedWorkerEnv: EnvRecord | null = null;
  * it has no npm package, no installable file. Vite, esbuild, webpack, and
  * rollup all scan for dynamic-import specifiers at build time and would
  * fail to resolve it (`Failed to resolve import "cloudflare:workers"`).
- * We hide the specifier from static analysis by routing through a
- * `Function()` constructor — the resulting string is invisible to
- * bundlers, so they leave it alone and the import only fires at runtime
- * inside the Workers isolate where the module actually exists.
+ * We build the specifier at runtime so it is invisible to bundlers; they
+ * leave the `import()` alone and it only fires inside the Workers isolate,
+ * where the module actually exists.
  *
  * The result is cached for the lifetime of the isolate. On a Worker, that
  * means it's cached per-Worker-instance (which is what we want — bindings
@@ -55,25 +54,22 @@ async function tryLoadCloudflareEnv(): Promise<EnvRecord | null> {
   if (_cloudflareEnv !== undefined) return _cloudflareEnv;
 
   try {
-    // Hide `cloudflare:workers` from bundler static analysis. Vite / esbuild /
-    // webpack / rollup all fail to resolve this specifier at build time
-    // because there is no installable npm package — the module is injected
-    // by the Cloudflare Workers runtime. Routing through `new Function()`
-    // makes the specifier invisible to bundler scans; the import only fires
-    // at runtime inside a Worker isolate.
-    //
-    // Equivalent to `await import("cloudflare:workers")` at runtime, but
-    // opaque to static analysis.
-    const dynamicImport = new Function(
-      "spec",
-      "return import(spec)",
-    ) as (spec: string) => Promise<{ env?: EnvRecord }>;
-    const mod = await dynamicImport("cloudflare:workers");
+    // `cloudflare:workers` is injected by the Workers runtime and has no npm
+    // package, so bundlers (Vite / esbuild / webpack / rollup) must not try
+    // to resolve it at build time. Building the specifier at runtime keeps it
+    // out of static analysis, and the ignore comments silence the "dynamic
+    // import" warnings. This must stay a real `import()`: `new Function` /
+    // `eval` throw `EvalError: Code generation from strings disallowed` on
+    // Workers, which silently broke this probe in <= 2.14.0.
+    const specifier = ["cloudflare", "workers"].join(":");
+    const mod = (await import(
+      /* @vite-ignore */ /* webpackIgnore: true */ specifier
+    )) as { env?: EnvRecord };
     _cloudflareEnv = mod.env ?? null;
     return _cloudflareEnv;
   } catch {
-    // Not on Cloudflare Workers — module doesn't exist (Node/Vercel/Bun/Deno
-    // dev), or `new Function` is blocked by a strict CSP. Cache the miss.
+    // Not on Cloudflare Workers — the module doesn't exist (Node / Vercel /
+    // Bun / Deno). Cache the miss.
     _cloudflareEnv = null;
     return _cloudflareEnv;
   }
@@ -201,11 +197,11 @@ export function __resetAutoLoggerCache(): void {
 /**
  * @internal Inject a fake `cloudflare:workers` env binding for tests.
  *
- * Production code resolves the binding via `new Function("return import(spec)")`
- * at runtime — this hides the `cloudflare:workers` specifier from bundlers
- * (Vite / esbuild / webpack / rollup) so they don't try to resolve it at
- * build time. The side effect is that Vitest's `vi.mock("cloudflare:workers")`
- * can't intercept the import (it only catches regular `import()` calls).
+ * Production code resolves the binding with a runtime-built `import()`
+ * specifier, which hides `cloudflare:workers` from bundlers (Vite / esbuild /
+ * webpack / rollup) so they don't try to resolve it at build time. The side
+ * effect is that Vitest's `vi.mock("cloudflare:workers")` can't reliably
+ * intercept it.
  *
  * Tests call this helper to seed the cache directly, bypassing the runtime
  * probe. Call `__resetAutoLoggerCache()` in `beforeEach` to clear.
