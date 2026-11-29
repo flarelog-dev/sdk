@@ -14,11 +14,11 @@ FlareLog uses OTel under the hood to standardize logs and traces, ensuring your 
 
 ## Send from an existing OpenTelemetry setup {#otlp-endpoint}
 
-Already instrumented with OpenTelemetry? Point your OTLP exporter at FlareLog. No FlareLog SDK needed.
+Already instrumented with OpenTelemetry, in any language? Point your OTLP exporter at FlareLog. No FlareLog SDK needed.
 
 ```bash
 OTEL_EXPORTER_OTLP_ENDPOINT=https://flarelog.dev/api
-OTEL_EXPORTER_OTLP_PROTOCOL=http/json
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer fl_your_api_key"
 ```
 
@@ -27,9 +27,54 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer fl_your_api_key"
 | Logs | `https://flarelog.dev/api/v1/logs` |
 | Traces | `https://flarelog.dev/api/v1/traces` |
 
-- FlareLog accepts OTLP over HTTP with **JSON** encoding. Protobuf isn't supported, so set the protocol to `http/json`.
+- FlareLog accepts OTLP over HTTP, with protobuf (`http/protobuf`, the default in most SDKs) or JSON (`http/json`) encoding, compressed with gzip or not. gRPC isn't supported.
 - Authenticate with a project API key in the `Authorization: Bearer` header. Create one in your project's **Settings → API keys**.
 - Spans that follow the OpenTelemetry GenAI conventions (`gen_ai.*`) are priced on arrival, so AI cost shows up in the dashboard like it does with the SDK.
+
+### Cost per customer from OpenTelemetry {#otel-attribution}
+
+Set these attributes on each AI span to see cost and margin per customer, feature and plan:
+
+| Attribute | Meaning |
+|---|---|
+| `user.id` | The customer or account ID. Send an ID, not an email or name. |
+| `flarelog.feature` | The feature that made the call, such as `chat` |
+| `flarelog.plan` | The customer's plan, such as `free` or `pro` |
+
+### Python example
+
+Export spans with the official protobuf exporter, and tag them with the customer from a span processor:
+
+```bash
+pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
+```
+
+```python
+from contextvars import ContextVar
+
+from opentelemetry import trace
+from opentelemetry.sdk.trace import SpanProcessor, TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+# Who the current request is for. Set it once per request.
+customer = ContextVar("flarelog_customer", default={})
+
+class CustomerAttributes(SpanProcessor):
+    def on_start(self, span, parent_context=None):
+        for key, value in customer.get().items():
+            span.set_attribute(key, value)
+
+provider = TracerProvider()
+provider.add_span_processor(CustomerAttributes())
+provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))  # reads OTEL_EXPORTER_OTLP_*
+trace.set_tracer_provider(provider)
+
+# In each request handler, before the AI call:
+customer.set({"user.id": user.id, "flarelog.plan": user.plan, "flarelog.feature": "chat"})
+```
+
+Record the AI calls themselves with any OpenTelemetry GenAI instrumentation for your client, such as OpenTelemetry's OpenAI instrumentation, OpenLLMetry or OpenInference. Their spans carry the `gen_ai.*` attributes FlareLog prices.
 
 ---
 
