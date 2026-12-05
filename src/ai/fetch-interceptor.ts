@@ -229,6 +229,11 @@ export function instrumentFetch(
   return () => uninstrumentFetch();
 }
 
+/** True while `ai: true` / `flarelogAI()` interception is on. */
+export function isFetchInstrumented(): boolean {
+  return activeInterceptor !== null;
+}
+
 /**
  * Deactivate AI call interception.
  *
@@ -767,6 +772,19 @@ function extractPromptSample(body: Record<string, unknown>, maxChars: number): s
   if (typeof body.input === "string") {
     return truncate(body.input, maxChars);
   }
+  // OpenAI Responses API: `input` is a list of items; user messages carry
+  // either a string or `[{ type: "input_text", text }]`.
+  if (Array.isArray(body.input)) {
+    for (const item of body.input as Array<Record<string, unknown>>) {
+      if (item?.role !== "user") continue;
+      if (typeof item.content === "string") return truncate(item.content, maxChars);
+      if (Array.isArray(item.content)) {
+        for (const part of item.content as Array<Record<string, unknown>>) {
+          if (part?.type === "input_text" && typeof part.text === "string") return truncate(part.text, maxChars);
+        }
+      }
+    }
+  }
   return undefined;
 }
 
@@ -787,6 +805,15 @@ function extractCompletionSample(body: Record<string, unknown>, maxChars: number
     for (const block of body.content as Array<Record<string, unknown>>) {
       if (block.type === "text" && typeof block.text === "string") {
         return truncate(block.text, maxChars);
+      }
+    }
+  }
+  // OpenAI Responses API: output[] message items with `output_text` parts.
+  if (Array.isArray(body.output)) {
+    for (const item of body.output as Array<Record<string, unknown>>) {
+      if (item?.type !== "message" || !Array.isArray(item.content)) continue;
+      for (const part of item.content as Array<Record<string, unknown>>) {
+        if (part?.type === "output_text" && typeof part.text === "string") return truncate(part.text, maxChars);
       }
     }
   }
