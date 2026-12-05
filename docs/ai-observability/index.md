@@ -138,23 +138,28 @@ export default {
 };
 ```
 
-### 5. (Optional) Instrument Vercel AI SDK
+### 5. Vercel AI SDK
 
-The `ai` package abstracts over providers, so its calls don't always go through `fetch()`. Use the wrapper:
+Nothing to add. The AI SDK's providers (`@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, ...) call `fetch()`, so `ai: true` records `generateText`, `streamText` and `generateObject` calls with their tokens and cost, streaming included. That covers `openai("gpt-4o")`, which calls OpenAI's Responses API, as well as `openai.chat(...)`.
+
+To see cost per customer, pass the [attribution headers](#cost-and-margin-per-customer) with the AI SDK's `headers` option. The SDK removes them before the request is sent:
 
 ```ts
 import { generateText } from "ai";
 import { openai } from "@ai-sdk/openai";
-import { withFlarelog } from "@flarelog/sdk/ai";
 
-const result = await withFlarelog(
-  generateText({
-    model: openai("gpt-4o"),
-    messages: [{ role: "user", content: "Hello" }],
-  }),
-  { logger, tags: { route: "/chat" } }
-);
+const { text } = await generateText({
+  model: openai("gpt-4o-mini"),
+  prompt,
+  headers: {
+    "x-flarelog-user-id": user.id,
+    "x-flarelog-feature": "chat",
+    "x-flarelog-plan": user.plan,
+  },
+});
 ```
+
+Not using `ai: true`? Wrap the call with [`withFlarelog()`](#withflarelog-call-opts) instead.
 
 ## What gets captured
 
@@ -378,15 +383,20 @@ const result = await ai.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", inputs, 
 });
 ```
 
-### `withFlarelog(promise, opts)`
+### `withFlarelog(call, opts)`
 
-Wrap a Vercel AI SDK call (`generateText`, `streamText`, `generateObject`).
+Records a Vercel AI SDK call from the usage the AI SDK reports (AI SDK 4 and later). Use it when `ai: true` is off. While `ai: true` is on it records nothing, because the call is already recorded.
+
+Pass the promise from `generateText` / `generateObject`, or the result of `streamText` / `streamObject`. It returns what it was given; a stream is recorded once it ends.
 
 ```ts
-const result = await withFlarelog(
+const { text } = await withFlarelog(
   generateText({ model: openai("gpt-4o"), prompt: "Hi" }),
-  { logger, tags: { feature: "summarize" } }
+  { logger, userId: user.id, feature: "summarize" }
 );
+
+const result = withFlarelog(streamText({ model: openai("gpt-4o"), prompt: "Hi" }), { logger });
+return result.toTextStreamResponse();
 ```
 
 ### `instrumentFetch(logger, config?)` / `uninstrumentFetch()`

@@ -4,7 +4,7 @@
  */
 
 import { flarelog } from "@flarelog/sdk";
-import { flarelogAI, withFlarelog, wrap } from "@flarelog/sdk/ai";
+import { flarelogAI, wrap } from "@flarelog/sdk/ai";
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, streamText } from "ai";
@@ -34,32 +34,26 @@ export async function generateWithOpenAI(prompt: string): Promise<string> {
   });
 
   // Usage is automatically captured by the fetch interceptor.
-  // But the Vercel AI SDK also exposes usage on the result — we can
-  // double-check by wrapping explicitly:
   return result.text;
 }
 
 // ---------------------------------------------------------------------------
-// Example 2: Vercel AI SDK with explicit wrap() for per-call tags
+// Example 2: cost per customer with the Vercel AI SDK
+// (the x-flarelog-* headers are removed before the request is sent)
 // ---------------------------------------------------------------------------
 
 export async function generateForCustomer(
   prompt: string,
   customerId: string
 ): Promise<string> {
-  const result = await withFlarelog(
-    generateText({
-      model: anthropic("claude-3-5-sonnet"),
-      prompt,
-    }),
-    {
-      logger,
-      tags: {
-        customer: customerId,
-        feature: "support-bot",
-      },
-    }
-  );
+  const result = await generateText({
+    model: anthropic("claude-3-5-sonnet"),
+    prompt,
+    headers: {
+      "x-flarelog-user-id": customerId,
+      "x-flarelog-feature": "support-bot",
+    },
+  });
 
   return result.text;
 }

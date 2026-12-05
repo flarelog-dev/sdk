@@ -46,7 +46,9 @@ Workers AI returns usage inline in the resolved result object (`{ response, usag
 
 ## Vercel AI SDK
 
-`withFlarelog()` reads `result.usage` (`promptTokens` / `completionTokens`) off the resolved `generateText`/`streamText` result, so token capture works regardless of the underlying provider's streaming behavior.
+With `ai: true`, AI SDK calls are read like any other provider call, from the provider's own stream. The AI SDK asks OpenAI's Chat Completions API for usage in the stream, and OpenAI's Responses API (what `openai("model")` calls) always sends it in its final `response.completed` event.
+
+`withFlarelog()` instead reads the usage the AI SDK reports itself (`totalUsage`, or `usage` on AI SDK 4), once the stream has ended.
 
 ## What if tokens are still missing?
 

@@ -68,24 +68,14 @@ export const openaiMatcher: ProviderMatcher = {
 
     if (typeof b.model === "string") result.model = b.model;
 
-    // usage object: { prompt_tokens, completion_tokens, total_tokens,
-    //   prompt_tokens_details: { cached_tokens }, completion_tokens_details: { reasoning_tokens } }
-    if (b.usage && typeof b.usage === "object") {
-      const u = b.usage as Record<string, unknown>;
-      const tokens: AITokenUsage = {};
-      if (typeof u.prompt_tokens === "number") tokens.input = u.prompt_tokens;
-      if (typeof u.completion_tokens === "number") tokens.output = u.completion_tokens;
+    // Chat Completions: { prompt_tokens, completion_tokens, prompt_tokens_details, completion_tokens_details }
+    // Responses API:    { input_tokens, output_tokens, input_tokens_details, output_tokens_details }
+    const tokens = parseUsage(b.usage);
+    if (tokens) result.tokens = tokens;
 
-      if (u.prompt_tokens_details && typeof u.prompt_tokens_details === "object") {
-        const pd = u.prompt_tokens_details as Record<string, unknown>;
-        if (typeof pd.cached_tokens === "number") tokens.cachedInput = pd.cached_tokens;
-      }
-      if (u.completion_tokens_details && typeof u.completion_tokens_details === "object") {
-        const cd = u.completion_tokens_details as Record<string, unknown>;
-        if (typeof cd.reasoning_tokens === "number") tokens.reasoning = cd.reasoning_tokens;
-      }
-      result.tokens = tokens;
-    }
+    // Responses API: function calls are items in `output`.
+    const outputCalls = toolCallsFromOutput(b.output);
+    if (outputCalls) result.toolCalls = outputCalls;
 
     // tool_calls — appear inside choices[0].message.tool_calls
     if (b.choices && Array.isArray(b.choices) && b.choices.length > 0) {
@@ -117,23 +107,26 @@ export const openaiMatcher: ProviderMatcher = {
       const json = JSON.parse(chunk);
       const result: { tokens?: AITokenUsage; toolCalls?: AIToolCall[]; done?: boolean } = {};
 
-      // OpenAI sends usage in the final chunk when stream_options.include_usage is true
-      if (json.usage && typeof json.usage === "object") {
-        const u = json.usage as Record<string, unknown>;
-        const tokens: AITokenUsage = {};
-        if (typeof u.prompt_tokens === "number") tokens.input = u.prompt_tokens;
-        if (typeof u.completion_tokens === "number") tokens.output = u.completion_tokens;
-
-        if (u.prompt_tokens_details && typeof u.prompt_tokens_details === "object") {
-          const pd = u.prompt_tokens_details as Record<string, unknown>;
-          if (typeof pd.cached_tokens === "number") tokens.cachedInput = pd.cached_tokens;
-        }
-        if (u.completion_tokens_details && typeof u.completion_tokens_details === "object") {
-          const cd = u.completion_tokens_details as Record<string, unknown>;
-          if (typeof cd.reasoning_tokens === "number") tokens.reasoning = cd.reasoning_tokens;
-        }
-        result.tokens = tokens;
+      // Chat Completions sends usage in the final chunk when stream_options.include_usage is true
+      const chatTokens = parseUsage(json.usage);
+      if (chatTokens) {
+        result.tokens = chatTokens;
         result.done = true;
+      }
+
+      // Responses API: typed events. Usage arrives once, on the terminal event
+      // (`response.completed`, or `response.incomplete` / `response.failed`).
+      // Function calls are taken from `response.output_item.done` only, so the
+      // terminal event's copy of `output` doesn't count them twice.
+      if (typeof json.type === "string") {
+        if (RESPONSES_TERMINAL_EVENTS.has(json.type) && json.response && typeof json.response === "object") {
+          const tokens = parseUsage((json.response as Record<string, unknown>).usage);
+          if (tokens) result.tokens = tokens;
+          result.done = true;
+        } else if (json.type === "response.output_item.done") {
+          const calls = toolCallsFromOutput([json.item]);
+          if (calls) result.toolCalls = calls;
+        }
       }
 
       // Tool calls can also appear in stream chunks (delta.tool_calls)
@@ -179,6 +172,51 @@ export const openaiMatcher: ProviderMatcher = {
     return undefined;
   },
 };
+
+const RESPONSES_TERMINAL_EVENTS = new Set(["response.completed", "response.incomplete", "response.failed"]);
+
+/**
+ * Token usage from either OpenAI API shape. Both report inclusive counters:
+ * input includes cached tokens and output includes reasoning tokens, which
+ * `costFromPrice` accounts for.
+ */
+function parseUsage(usage: unknown): AITokenUsage | undefined {
+  if (!usage || typeof usage !== "object") return undefined;
+  const u = usage as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === "number" ? v : undefined);
+  const details = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : undefined);
+
+  const tokens: AITokenUsage = {};
+  const input = num(u.prompt_tokens) ?? num(u.input_tokens);
+  const output = num(u.completion_tokens) ?? num(u.output_tokens);
+  const cached = num(details(u.prompt_tokens_details)?.cached_tokens) ?? num(details(u.input_tokens_details)?.cached_tokens);
+  const reasoning =
+    num(details(u.completion_tokens_details)?.reasoning_tokens) ?? num(details(u.output_tokens_details)?.reasoning_tokens);
+  if (input !== undefined) tokens.input = input;
+  if (output !== undefined) tokens.output = output;
+  if (cached !== undefined) tokens.cachedInput = cached;
+  if (reasoning !== undefined) tokens.reasoning = reasoning;
+  return tokens;
+}
+
+/** Function calls from a Responses API `output` array (`{ type: "function_call", name, arguments, call_id }`). */
+function toolCallsFromOutput(output: unknown): AIToolCall[] | undefined {
+  if (!Array.isArray(output)) return undefined;
+  const calls: AIToolCall[] = [];
+  for (const item of output) {
+    if (!item || typeof item !== "object") continue;
+    const it = item as Record<string, unknown>;
+    if (it.type !== "function_call") continue;
+    const args = typeof it.arguments === "string" ? it.arguments : "";
+    calls.push({
+      id: typeof it.call_id === "string" ? it.call_id : typeof it.id === "string" ? it.id : undefined,
+      name: typeof it.name === "string" ? it.name : "unknown",
+      argumentLength: args.length,
+      argumentTokens: Math.ceil(args.length / 4),
+    });
+  }
+  return calls.length > 0 ? calls : undefined;
+}
 
 /**
  * Helper to recognize OpenAI-compatible gateways. The user adds entries
