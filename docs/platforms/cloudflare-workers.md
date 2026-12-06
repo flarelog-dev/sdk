@@ -4,7 +4,43 @@ Zero-config observability for Cloudflare Workers — including Workers Sites, Du
 
 > **Using Hono or TanStack Start on Workers?** Use the [Hono](/frameworks/hono) or [TanStack Start](/frameworks/tanstack-start) framework integration instead — they handle the `env` binding automatically. This guide is for raw Workers handlers.
 
-## No code: Cloudflare OpenTelemetry export {#cloudflare-export}
+## Choose a setup
+
+There are three ways to send a Worker's data to FlareLog. Start with the first one that fits.
+
+| Setup | Change to your Worker | What you get | Works with |
+|---|---|---|---|
+| **1. [SDK](#sdk)** | Wrap your handler (3 lines) | Logs, errors, traces, and AI cost per customer | JavaScript and TypeScript Workers, any plan |
+| **2. [Cloudflare log export](#cloudflare-export)** | None, one click | Console output, uncaught exceptions with the stack, failed invocations | Any Worker, in any language (including Rust) |
+| **3. [Tail Worker](#tail-worker)** | None, but you deploy one extra Worker | Crashes, uncaught exceptions and `console.error` with the stack, CPU time and memory per request | Any Worker, on the Workers Paid or Enterprise plan |
+
+::: tip You can combine them
+The export and the Tail Worker see crashes the SDK can't, because they run outside your code. Add the SDK on top for traces and AI cost. To avoid sending console errors twice, turn off the SDK's console capture with `flarelog({ autoCapture: { console: false } })`.
+:::
+
+## 1. SDK {#sdk}
+
+The SDK gives you the most: structured logs, errors with context, traces, and AI cost per customer.
+
+```typescript
+import { flarelog, workerFetch } from "@flarelog/sdk";
+
+export default {
+  fetch: (request, env, ctx) => {
+    const logger = flarelog({ apiKey: env.FLARELOG_API_KEY });
+    return workerFetch(logger, async (request, env, ctx) => {
+      logger.info("Hello from worker!");
+      return new Response("Hello");
+    })(request, env, ctx);
+  },
+};
+```
+
+The `flarelog()` factory auto-detects environment and enables console/globalErrors/rejections capture by default. For Cloudflare Workers, it automatically applies worker-optimized settings (`batchSize: 1`, `flushIntervalMs: 0`) to prevent log loss on short-lived executions.
+
+The [Worker Mode](#worker-mode) section and the ones after it cover the SDK in more depth: Hono, Durable Objects, Pages Functions, Cron Triggers, Queues and more.
+
+## 2. No code: Cloudflare log export {#cloudflare-export}
 
 Cloudflare can [export Workers Logs over OpenTelemetry](https://developers.cloudflare.com/workers/observability/opentelemetry-export/) to FlareLog, with no SDK and no code change. Console output and uncaught exceptions arrive as FlareLog issues.
 
@@ -68,23 +104,44 @@ If you added the destination to a Worker's Wrangler config, remove it there too 
 
 To do it by hand, remove the destination from your Workers and delete it under **Observability → Destinations**, then delete the key in your FlareLog project's **Settings → API keys**.
 
-## Quick Start (3 lines)
+## 3. Tail Worker {#tail-worker}
 
-```typescript
-import { flarelog, workerFetch } from "@flarelog/sdk";
+A [Tail Worker](https://developers.cloudflare.com/workers/observability/logs/tail-workers/) runs after each invocation of the Workers it watches and receives their logs, exceptions and outcome. Because it runs separately, it still reports a Worker that crashed or ran out of CPU or memory. FlareLog's [Tail Worker template](https://github.com/flarelog-dev/tail-worker) forwards all of this to your project over OTLP, with no change to your Workers' code.
 
-export default {
-  fetch: (request, env, ctx) => {
-    const logger = flarelog({ apiKey: env.FLARELOG_API_KEY });
-    return workerFetch(logger, async (request, env, ctx) => {
-      logger.info("Hello from worker!");
-      return new Response("Hello");
-    })(request, env, ctx);
-  },
-};
-```
+Tail Workers need the Workers Paid or Enterprise plan, and Cloudflare bills them by CPU time.
 
-The `flarelog()` factory auto-detects environment and enables console/globalErrors/rejections capture by default. For Cloudflare Workers, it automatically applies worker-optimized settings (`batchSize: 1`, `flushIntervalMs: 0`) to prevent log loss on short-lived executions.
+1. Clone the template and install it:
+
+   ```bash
+   git clone https://github.com/flarelog-dev/tail-worker.git
+   cd tail-worker
+   npm install
+   ```
+
+2. Add your FlareLog ingest key (create one in your project's **Settings → API keys**):
+
+   ```bash
+   npx wrangler secret put FLARELOG_API_KEY
+   ```
+
+3. List the Workers to watch in the template's `wrangler.toml`, then deploy:
+
+   ```toml
+   [[tail_consumers]]
+   service = "your-worker"
+   ```
+
+   ```bash
+   npm run deploy
+   ```
+
+### What it sends
+
+- Uncaught exceptions, and errors passed to `console.error`, with the stack under `stack`, so they show up as FlareLog issues with a stack trace.
+- Console output.
+- Each invocation's outcome (`ok`, `exception`, `exceededCpu`, `exceededMemory` and others), with CPU time, memory, duration, colo, and the request's method, URL, headers and status. Cloudflare redacts cookies and headers whose names suggest a secret (such as `Authorization`) before the Tail Worker sees them.
+
+Cloudflare applies your Worker's source maps to these stacks, so they point at your source files. Wrangler uploads source maps by default from version 4.150. On older versions, add `upload_source_maps = true` to the Wrangler config of each Worker you watch.
 
 ## Worker Mode
 

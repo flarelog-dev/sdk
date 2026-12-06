@@ -1,6 +1,6 @@
 # Choose how to connect
 
-There are five ways to get your app's data into FlareLog. Four of them need no code. Only the SDK, or OpenTelemetry AI spans, tracks AI cost and margin per customer.
+There are six ways to get your app's data into FlareLog. Five of them need no change to your code. Only the SDK, or OpenTelemetry AI spans, tracks AI cost and margin per customer.
 
 ## 1. Pick a way to connect
 
@@ -8,6 +8,7 @@ There are five ways to get your app's data into FlareLog. Four of them need no c
 |---|---|---|---|
 | **[SDK](#sdk)** | One `npm install` | AI cost and margin per customer, errors, logs, traces | Every app, and the only full option on Vercel's Hobby plan |
 | **[Cloudflare log export](/platforms/cloudflare-workers#cloudflare-export)** | None, one click | Console output, uncaught exceptions, failed invocations | Any Worker, including Rust (workers-rs) Workers |
+| **[Cloudflare Tail Worker](/platforms/cloudflare-workers#tail-worker)** | None, but you deploy one extra Worker | Crashes, exceptions with the stack, CPU time and memory per request | Workers Paid and Enterprise plans |
 | **[Vercel log drain](/platforms/vercel#vercel-drain)** | None, one click | Function and edge logs, failed requests | Vercel Pro and Enterprise teams |
 | **[Supabase log drain](/platforms/supabase)** | None, one click | Database errors, Edge Function output, failed requests | Supabase Pro plan and above |
 | **[OpenTelemetry](/otel-integration/overview#otlp-endpoint)** | Point your exporter at FlareLog | Logs and traces, plus AI cost if you send GenAI spans | Apps already instrumented with OpenTelemetry |
