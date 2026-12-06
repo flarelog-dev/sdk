@@ -8,6 +8,12 @@
     // the fixed minimatch 11 made Minimatch.matchOne private, which typedoc
     // 0.28 calls. The bug needs attacker-written glob patterns, and typedoc
     // only reads our own config. Remove this once typedoc supports minimatch 11.
-    "GHSA-g3hv-75wg-m249|typedoc-plugin-markdown>typedoc>minimatch"
+    "GHSA-g3hv-75wg-m249|typedoc-plugin-markdown>typedoc>minimatch",
+    // minimatch: escape() output can match more or less than the literal input.
+    // Same typedoc path, and no fixed 10.x exists. Only callers of
+    // minimatch.escape() are affected: typedoc 0.28 imports only the Minimatch
+    // class and escapes globs with its own escapeGlob(), and the Minimatch class
+    // never calls escape(). Remove with the entry above.
+    "GHSA-c859-jr93-m5j4|typedoc-plugin-markdown>typedoc>minimatch"
   ]
 }
