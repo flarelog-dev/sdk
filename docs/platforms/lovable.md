@@ -10,13 +10,24 @@ announcement for the full architecture.
 
 ```typescript
 // src/start.ts
-import { createStart } from "@tanstack/react-start";
-import { tanstackStartMiddleware } from "@flarelog/sdk/tanstack-start";
+import { createStart, createCsrfMiddleware } from "@tanstack/react-start";
+import {
+  tanstackStartMiddleware,
+  tanstackStartServerFnMiddleware,
+} from "@flarelog/sdk/tanstack-start";
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [tanstackStartMiddleware() as never],
+  requestMiddleware: [
+    createCsrfMiddleware({
+      filter: (ctx) => ctx.handlerType === "serverFn",
+    }),
+    tanstackStartMiddleware(),
+  ],
+  functionMiddleware: [tanstackStartServerFnMiddleware()],
 }));
 ```
+
+`tanstackStartServerFnMiddleware()` records errors thrown in server functions, which TanStack Start otherwise answers with HTTP 200. Keep `createCsrfMiddleware()`: TanStack Start only adds it for you when there's no `src/start.ts`.
 
 That's it. The SDK auto-detects Cloudflare Workers, reads `FLARELOG_API_KEY`
 from `process.env` (populated per-request by `@cloudflare/vite-plugin` when
@@ -79,19 +90,8 @@ client.
 ### 3. Create or update `src/start.ts`
 
 Use the TL;DR snippet above. If `src/start.ts` already exists (Lovable
-generates one with CSRF middleware), merge the two:
-
-```typescript
-import { createStart, createCsrfMiddleware } from "@tanstack/react-start";
-import { tanstackStartMiddleware } from "@flarelog/sdk/tanstack-start";
-
-export const startInstance = createStart(() => ({
-  requestMiddleware: [
-    createCsrfMiddleware(),
-    tanstackStartMiddleware() as never,
-  ],
-}));
-```
+may generate one with CSRF middleware), add the two FlareLog middlewares to it
+and keep what's there.
 
 ### 4. Use the context logger in your routes
 

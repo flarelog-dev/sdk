@@ -3,7 +3,11 @@ import {
   autoLogger,
   resolveWorkerEnv,
 } from "./auto-logger";
-import { createMiddleware } from "@tanstack/react-start";
+import {
+  createMiddleware,
+  type FunctionMiddlewareAfterServer,
+  type RequestMiddlewareAfterServer,
+} from "@tanstack/react-start";
 
 // Re-export so existing imports from `@flarelog/sdk/tanstack-start` still work.
 // `__resetAutoLoggerCache` is intentionally not re-exported — it is a test-only
@@ -98,10 +102,44 @@ function createChildLogger(
  *   when you've already constructed a logger with custom config.
  * - A factory `() => FlareLog | Promise<FlareLog>`: for full custom control.
  */
+/** What the middleware adds to the request context downstream. */
+export interface TanstackStartContext {
+  /** A child logger tagged with this request's traceId, method and path. */
+  logger: FlareLogChild;
+  traceId: string;
+}
+
+/**
+ * The middleware's type. It resolves against your installed
+ * `@tanstack/react-start`, so it goes into `requestMiddleware` and
+ * `createServerFn().middleware()` without a cast, and handlers see
+ * `context.logger` and `context.traceId`.
+ */
+// `{}` matches the register type `createMiddleware()` itself uses.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export type TanstackStartMiddleware = RequestMiddlewareAfterServer<{}, undefined, TanstackStartContext>;
+
 export type TanstackStartLoggerInput =
   | FlareLog
   | (() => FlareLog | Promise<FlareLog>)
   | undefined;
+
+/**
+ * Returns the logger for each request. In auto mode the logger is created on
+ * the first request and reused: creating it probes `cloudflare:workers`, and on
+ * Workers one isolate serves many requests.
+ */
+function loggerResolver(loggerOrFactory: TanstackStartLoggerInput): () => Promise<FlareLog> {
+  let autoLoggerPromise: Promise<FlareLog> | null = null;
+  return async () => {
+    if (loggerOrFactory === undefined) {
+      autoLoggerPromise ??= autoLogger();
+      return autoLoggerPromise;
+    }
+    if (typeof loggerOrFactory === "function") return loggerOrFactory();
+    return loggerOrFactory;
+  };
+}
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 
@@ -140,7 +178,7 @@ export type TanstackStartLoggerInput =
  * import { tanstackStartMiddleware } from "@flarelog/sdk/tanstack-start";
  *
  * export const startInstance = createStart(() => ({
- *   requestMiddleware: [tanstackStartMiddleware() as never],
+ *   requestMiddleware: [tanstackStartMiddleware()],
  * }));
  * ```
  * The SDK auto-detects the runtime and reads `FLARELOG_API_KEY` from
@@ -152,34 +190,21 @@ export type TanstackStartLoggerInput =
  * import { flarelog } from "@flarelog/sdk";
  * const logger = flarelog({ apiKey: process.env.FLARELOG_API_KEY!, sampleRate: 0.1 });
  * // ...
- * requestMiddleware: [tanstackStartMiddleware(logger) as never],
+ * requestMiddleware: [tanstackStartMiddleware(logger)],
  * ```
  *
  * @example Factory — full custom control (e.g. multi-tenant)
  * ```typescript
- * requestMiddleware: [tanstackStartMiddleware(() => createLoggerForTenant(getTenant())) as never],
+ * requestMiddleware: [tanstackStartMiddleware(() => createLoggerForTenant(getTenant()))],
  * ```
  */
 export function tanstackStartMiddleware(
   loggerOrFactory?: TanstackStartLoggerInput,
-): unknown {
-  // Cache for the auto-logger mode. The factory is async (it probes
-  // `cloudflare:workers` on the first call), so we memoize after the first
-  // request. On Workers, the same isolate handles many requests, so this avoids
-  // re-creating the logger (and re-reading the env) per request.
-  let autoLoggerPromise: Promise<FlareLog> | null = null;
+): TanstackStartMiddleware {
+  const resolveLogger = loggerResolver(loggerOrFactory);
 
-  return createMiddleware().server(async ({ next, request }) => {
-    let logger: FlareLog;
-    if (loggerOrFactory === undefined) {
-      // Auto mode: create (and cache) the logger lazily on first request.
-      if (!autoLoggerPromise) autoLoggerPromise = autoLogger();
-      logger = await autoLoggerPromise;
-    } else if (typeof loggerOrFactory === "function") {
-      logger = await loggerOrFactory();
-    } else {
-      logger = loggerOrFactory;
-    }
+  const middleware = createMiddleware().server(async ({ next, request }) => {
+    const logger = await resolveLogger();
 
     const req = request as unknown as RequestLike;
     const traceId = resolveTraceId(req);
@@ -220,6 +245,83 @@ export function tanstackStartMiddleware(
       throw err;
     }
   });
+  // The SDK compiles against a stub of @tanstack/react-start; consumers get the real type.
+  return middleware as unknown as TanstackStartMiddleware;
+}
+
+/**
+ * The server function middleware's type. Like {@link TanstackStartMiddleware}
+ * it resolves against your installed `@tanstack/react-start`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export type TanstackStartServerFnMiddleware = FunctionMiddlewareAfterServer<{}, unknown, undefined, undefined, undefined, undefined, undefined>;
+
+/** Redirects and not-found results are thrown on purpose, not failures. */
+function isControlFlow(err: unknown): boolean {
+  if (typeof Response !== "undefined" && err instanceof Response) return true;
+  return typeof err === "object" && err !== null && (err as { isNotFound?: unknown }).isNotFound === true;
+}
+
+/**
+ * TanStack Start server function middleware that records server function errors.
+ *
+ * When a server function throws, TanStack Start catches the error and sends it
+ * to the client in the response body with HTTP status 200, so request
+ * middleware such as {@link tanstackStartMiddleware} only sees a successful
+ * request. This middleware runs inside the server function, where the error is
+ * still thrown, and logs it with its stack and the function's name and file.
+ * It then rethrows, so the client gets the error as before.
+ *
+ * Register it with `functionMiddleware` in `src/start.ts`. With
+ * `tanstackStartMiddleware()` in `requestMiddleware`, the error is logged with
+ * that request's logger and trace ID.
+ *
+ * @example
+ * ```typescript
+ * // src/start.ts
+ * import { createStart } from "@tanstack/react-start";
+ * import {
+ *   tanstackStartMiddleware,
+ *   tanstackStartServerFnMiddleware,
+ * } from "@flarelog/sdk/tanstack-start";
+ *
+ * export const startInstance = createStart(() => ({
+ *   requestMiddleware: [tanstackStartMiddleware()],
+ *   functionMiddleware: [tanstackStartServerFnMiddleware()],
+ * }));
+ * ```
+ */
+export function tanstackStartServerFnMiddleware(
+  loggerOrFactory?: TanstackStartLoggerInput,
+): TanstackStartServerFnMiddleware {
+  const resolveLogger = loggerResolver(loggerOrFactory);
+
+  const middleware = createMiddleware({ type: "function" }).server(async ({ next, context, serverFnMeta }) => {
+    const start = Date.now();
+    try {
+      return await next();
+    } catch (err) {
+      if (isControlFlow(err)) throw err;
+      const meta = (serverFnMeta ?? {}) as { id?: string; name?: string; filename?: string };
+      const name = meta.name ?? meta.id ?? "unknown";
+      // tanstackStartMiddleware() put the request's logger on the context.
+      const requestLogger = (context as { logger?: FlareLogChild } | undefined)?.logger;
+      const root = requestLogger ? null : await resolveLogger();
+      const log = requestLogger ?? root!.child({ source: "tanstack-start" });
+      log.logError(err, {
+        message: `Server function ${name} failed`,
+        metadata: { serverFn: name, file: meta.filename, durationMs: Date.now() - start },
+      });
+      // Without the request middleware nothing else flushes before the response.
+      if (root) {
+        await root.flush().catch(() => {
+          /* the transport retries and reports its own errors */
+        });
+      }
+      throw err;
+    }
+  });
+  return middleware as unknown as TanstackStartServerFnMiddleware;
 }
 
 // ─── Deprecated wrapper ───────────────────────────────────────────────────────

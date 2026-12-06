@@ -54,6 +54,7 @@ vi.mock("@tanstack/react-start", () => {
 
 import {
   tanstackStartMiddleware,
+  tanstackStartServerFnMiddleware,
   withTanStackStart,
   autoLogger,
   resolveWorkerEnv,
@@ -407,6 +408,77 @@ describe("tanstackStartMiddleware — zero-arg auto mode", () => {
     const second = await resolveWorkerEnv();
     expect(first?.FLARELOG_API_KEY).toBe("fl_cached");
     expect(second?.FLARELOG_API_KEY).toBe("fl_cached"); // cached, not re-read
+  });
+});
+
+describe("tanstackStartServerFnMiddleware", () => {
+  // TanStack Start catches a server function's error and answers with HTTP 200,
+  // so only function middleware sees the throw. Verified against
+  // @tanstack/react-start@1.170.1 in a running app.
+  const meta = { id: "abc", name: "getOrder", filename: "src/routes/orders.ts" };
+
+  beforeEach(() => {
+    globalThis.fetch = mockFetch() as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("logs a thrown error with the server function's name and file, then rethrows", async () => {
+    const logger = makeLogger();
+    const requestLogger = logger.child({ traceId: "trace-1" });
+    const logError = vi.spyOn(requestLogger, "logError");
+    const serverFn = (tanstackStartServerFnMiddleware(logger) as unknown as BuilderStub)._serverFn!;
+    const boom = new Error("DB connection refused");
+
+    await expect(
+      serverFn({ context: { logger: requestLogger }, serverFnMeta: meta, next: vi.fn().mockRejectedValue(boom) }),
+    ).rejects.toBe(boom);
+
+    expect(logError).toHaveBeenCalledWith(
+      boom,
+      expect.objectContaining({
+        message: "Server function getOrder failed",
+        metadata: expect.objectContaining({ serverFn: "getOrder", file: "src/routes/orders.ts" }),
+      }),
+    );
+  });
+
+  it("uses its own logger and flushes when the request middleware isn't installed", async () => {
+    const logger = makeLogger();
+    const child = vi.spyOn(logger, "child");
+    const flush = vi.spyOn(logger, "flush");
+    const serverFn = (tanstackStartServerFnMiddleware(logger) as unknown as BuilderStub)._serverFn!;
+
+    await expect(
+      serverFn({ context: {}, serverFnMeta: meta, next: vi.fn().mockRejectedValue(new Error("x")) }),
+    ).rejects.toThrow("x");
+
+    expect(child).toHaveBeenCalledWith({ source: "tanstack-start" });
+    expect(flush).toHaveBeenCalled();
+  });
+
+  it("passes results through without logging", async () => {
+    const logger = makeLogger();
+    const logError = vi.spyOn(logger, "logError");
+    const serverFn = (tanstackStartServerFnMiddleware(logger) as unknown as BuilderStub)._serverFn!;
+    const result = { result: { id: 1 } };
+
+    expect(await serverFn({ context: {}, serverFnMeta: meta, next: vi.fn().mockResolvedValue(result) })).toBe(result);
+    expect(logError).not.toHaveBeenCalled();
+  });
+
+  it("doesn't log redirects or not-found results", async () => {
+    const logger = makeLogger();
+    const child = vi.spyOn(logger, "child");
+    const serverFn = (tanstackStartServerFnMiddleware(logger) as unknown as BuilderStub)._serverFn!;
+    const redirect = new Response(null, { status: 307, headers: { Location: "/login" } });
+    const notFound = { isNotFound: true };
+
+    await expect(serverFn({ context: {}, next: vi.fn().mockRejectedValue(redirect) })).rejects.toBe(redirect);
+    await expect(serverFn({ context: {}, next: vi.fn().mockRejectedValue(notFound) })).rejects.toBe(notFound);
+    expect(child).not.toHaveBeenCalled();
   });
 });
 
