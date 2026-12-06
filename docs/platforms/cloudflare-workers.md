@@ -12,7 +12,7 @@ There are three ways to send a Worker's data to FlareLog. Start with the first o
 |---|---|---|---|
 | **1. [SDK](#sdk)** | Wrap your handler (3 lines) | Logs, errors, traces, and AI cost per customer | JavaScript and TypeScript Workers, any plan |
 | **2. [Cloudflare log export](#cloudflare-export)** | None, one click | Console output, uncaught exceptions with the stack, failed invocations | Any Worker, in any language (including Rust) |
-| **3. [Tail Worker](#tail-worker)** | None, but you deploy one extra Worker | Crashes, uncaught exceptions and `console.error` with the stack, CPU time and memory per request | Any Worker, on the Workers Paid or Enterprise plan |
+| **3. [Tail Worker](#tail-worker)** | None, but you deploy one extra Worker | Crashes, uncaught exceptions and `console.error` with the stack, and CPU time and memory of failed requests (or of every request, if you choose) | Any Worker, on the Workers Paid or Enterprise plan |
 
 ::: tip You can combine them
 The export and the Tail Worker see crashes the SDK can't, because they run outside your code. Add the SDK on top for traces and AI cost. To avoid sending console errors twice, turn off the SDK's console capture with `flarelog({ autoCapture: { console: false } })`.
@@ -138,8 +138,10 @@ Tail Workers need the Workers Paid or Enterprise plan, and Cloudflare bills them
 ### What it sends
 
 - Uncaught exceptions, and errors passed to `console.error`, with the stack under `stack`, so they show up as FlareLog issues with a stack trace.
-- Console output.
-- Each invocation's outcome (`ok`, `exception`, `exceededCpu`, `exceededMemory` and others), with CPU time, memory, duration, colo, and the request's method, URL, headers and status. Cloudflare redacts cookies and headers whose names suggest a secret (such as `Authorization`) before the Tail Worker sees them.
+- Console warnings and errors.
+- Failed invocations (`exception`, `exceededCpu`, `exceededMemory` and others), with CPU time, memory, duration, colo, and the request's method, URL, headers and status. Cloudflare redacts cookies and headers whose names suggest a secret (such as `Authorization`) before the Tail Worker sees them.
+
+By default a request that succeeds without warnings sends nothing, so the Tail Worker doesn't use up your plan. To also get `console.log` output and every request's CPU time, memory and estimated cost, change `MIN_LOG_LEVEL` to `"info"` in the template's `wrangler.toml`. Each request then counts as at least one log. The template's [README](https://github.com/flarelog-dev/tail-worker#log-volume) lists the other settings.
 
 Cloudflare applies your Worker's source maps to these stacks, so they point at your source files. Wrangler uploads source maps by default from version 4.150. On older versions, add `upload_source_maps = true` to the Wrangler config of each Worker you watch.
 
