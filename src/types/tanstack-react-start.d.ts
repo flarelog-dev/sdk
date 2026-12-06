@@ -55,6 +55,23 @@ declare module "@tanstack/react-start" {
     validator(fn: (data: unknown) => unknown): this;
   }
 
+  /**
+   * The request middleware `createMiddleware().server(fn)` returns. Named here
+   * so `tanstackStartMiddleware()`'s declared return type resolves against the
+   * real package in consumer projects, where it carries the context the
+   * middleware adds (`logger`, `traceId`).
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  export interface RequestMiddlewareAfterServer<TRegister, TMiddlewares, TServerContext> {
+    options: unknown;
+  }
+
+  /** The server function middleware `createMiddleware({ type: "function" }).server(fn)` returns. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  export interface FunctionMiddlewareAfterServer<TRegister, TMiddlewares, TInputValidator, TServerContext, TServerSendContext, TClientContext, TClientSendContext> {
+    options: unknown;
+  }
+
   export function createMiddleware(opts?: {
     type?: "request" | "function";
   }): MiddlewareBuilder;
