@@ -124,16 +124,20 @@ Tail Workers need the Workers Paid or Enterprise plan, and Cloudflare bills them
    npx wrangler secret put FLARELOG_API_KEY
    ```
 
-3. List the Workers to watch in the template's `wrangler.toml`, then deploy:
-
-   ```toml
-   [[tail_consumers]]
-   service = "your-worker"
-   ```
+3. Deploy the template. It deploys as a Worker named `flarelog-tail-worker`:
 
    ```bash
    npm run deploy
    ```
+
+4. In the Wrangler config of **each Worker you want to watch** (not the template's), add the Tail Worker as a consumer, then redeploy that Worker:
+
+   ```toml
+   [[tail_consumers]]
+   service = "flarelog-tail-worker"
+   ```
+
+   With `wrangler.jsonc`, use `"tail_consumers": [{ "service": "flarelog-tail-worker" }]`.
 
 ### What it sends
 
