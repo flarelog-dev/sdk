@@ -63,6 +63,10 @@ export type {
 // AI observability (also available via @flarelog/sdk/ai)
 export { flarelogAI, wrapClient, wrap, withAIContext, getAIContext } from "./ai/index";
 export type { AIInstrumentationConfig, AIInstrumentationHandle, AIAttribution } from "./ai/index";
+export { aiBudgetCallFromLog, simulateAIBudgets } from "./ai/budgets";
+export type { AIBudgetCall, AIBudgetRow, AIBudgetInput, AIBudgets, AIBudgetPeriod, AIBudgetReport } from "./ai/budgets";
+export { createAIRunGuard, AIRunLimitError } from "./ai/run-guard";
+export type { AIRunOptions, AIRunGuard, AIRunStopReason } from "./ai/run-guard";
 
 // Utilities
 export { shouldLog, getLevelValue } from "./levels";
