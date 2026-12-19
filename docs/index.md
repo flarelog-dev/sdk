@@ -1,19 +1,28 @@
 ---
 layout: home
+title: AI agent spending limits and LLM cost tracking
 
 hero:
   name: FlareLog Docs
-  text: AI cost and margin per customer
-  tagline: One zero-dependency SDK that shows what each customer costs you in AI and what they pay, plus the errors and logs behind it. No proxy, no billing access.
+  text: Control AI agent spending
+  tagline: Limit calls per run, stop repeated tool calls and see which customers cost more in AI than they pay. One TypeScript SDK, zero runtime dependencies, no proxy.
   actions:
     - theme: brand
-      text: Quickstart (5 min)
-      link: /getting-started/quickstart
+      text: Limit an agent run
+      link: /ai-observability/run-guard
     - theme: alt
-      text: Ways to connect
-      link: /getting-started/choosing-integration
+      text: Track cost per customer
+      link: /getting-started/quickstart
 
 features:
+  - title: Stop runaway agents
+    details: Set call and spending limits for one run. Catch repeated tool calls before the tool executes again.
+    link: /ai-observability/run-guard
+    linkText: Try the offline demo
+  - title: Preview monthly budgets
+    details: Replay historical calls locally to see which customers a new limit would affect and how much those calls cost.
+    link: /ai-observability/budget-simulation
+    linkText: Compare spending limits
   - title: Cost per customer
     details: Tag AI calls with the customer, feature and plan. FlareLog prices every call and shows margin per customer and per plan.
     link: /ai-observability/#cost-and-margin-per-customer
@@ -42,7 +51,7 @@ features:
 
 <div class="home-quickstart">
 
-## Start in three steps
+## Track AI cost per customer in three steps
 
 **1. Install**
 

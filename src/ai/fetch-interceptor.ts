@@ -138,6 +138,16 @@ if (
   }
 }
 
+function fetchDefaults(config: AIInstrumentationConfig) {
+  return {
+    propagateTrace: config.propagateTrace ?? true,
+    captureSamples: config.captureSamples ?? false,
+    maxPromptSampleChars: config.maxPromptSampleChars ?? 500,
+    sampleRate: config.sampleRate ?? 1,
+    costMultiplier: config.costMultiplier ?? 1,
+  };
+}
+
 /**
  * Activate AI call interception.
  *
@@ -154,16 +164,7 @@ export function instrumentFetch(
     return () => {};
   }
 
-  const effectiveConfig: Required<
-    Pick<AIInstrumentationConfig, "autoFetch" | "propagateTrace" | "captureSamples" | "maxPromptSampleChars" | "sampleRate" | "costMultiplier">
-  > = {
-    autoFetch: config.autoFetch ?? true,
-    propagateTrace: config.propagateTrace ?? true,
-    captureSamples: config.captureSamples ?? false,
-    maxPromptSampleChars: config.maxPromptSampleChars ?? 500,
-    sampleRate: config.sampleRate ?? 1,
-    costMultiplier: config.costMultiplier ?? 1,
-  };
+  const effectiveConfig = fetchDefaults(config);
 
   const patchedFetch: FetchLike = async (input, init) => {
     let urlStr: string;
@@ -365,6 +366,24 @@ async function peekRequestBody(
 }
 
 /**
+ * Explicit AI-only fetch for one run. Always account for the call, independent
+ * of global interception and sampling. Use the same JSON/SSE parsers once.
+ * @internal
+ */
+export function fetchForRun(
+  logger: FlareLog,
+  config: AIInstrumentationConfig,
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  settle: (costUsd: number | undefined, failed: boolean) => void
+): Promise<Response> {
+  const url = input instanceof Request ? input.url : String(input);
+  const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+  const matcher = findMatcher(url, method, config.extraProviderHosts) ?? genericMatcher;
+  return instrumentedCall(logger, config, fetchDefaults(config), matcher, url, method, input, init, undefined, settle);
+}
+
+/**
  * Perform an instrumented AI call.
  *
  * This is the meat of the interceptor: clone the request, inject the
@@ -374,15 +393,14 @@ async function peekRequestBody(
 async function instrumentedCall(
   logger: FlareLog,
   config: AIInstrumentationConfig,
-  effectiveConfig: Required<
-    Pick<AIInstrumentationConfig, "autoFetch" | "propagateTrace" | "captureSamples" | "maxPromptSampleChars" | "sampleRate" | "costMultiplier">
-  >,
+  effectiveConfig: ReturnType<typeof fetchDefaults>,
   matcher: ProviderMatcher,
   urlStr: string,
   _method: string,
   input: RequestInfo | URL,
   init: RequestInit | undefined,
-  bodyForMatching: unknown
+  bodyForMatching: unknown,
+  settle?: (costUsd: number | undefined, failed: boolean) => void
 ): Promise<Response> {
   // Attribution headers are FlareLog-only: read them and drop them before
   // anything is sent, sampled or not, so the provider never sees them.
@@ -457,6 +475,7 @@ async function instrumentedCall(
       }
     }
     priceRecord(record, model, matcher.name as AIProvider, operation, config, effectiveConfig.costMultiplier);
+    settle?.(record.costUsd, false);
   };
 
   /** End the span and emit the structured success log (best-effort flush). */
@@ -481,6 +500,7 @@ async function instrumentedCall(
 
   /** End the span with ERROR status and emit the structured failure log. */
   const emitFailure = (logMessage: string, statusMessage: string): void => {
+    settle?.(undefined, true);
     attachRecordToSpan(span, record);
     span.setStatus({ code: 2 /* SpanStatusCode.ERROR */, message: statusMessage });
     span.end();
@@ -557,7 +577,13 @@ async function instrumentedCall(
       // stream completes or the consumer cancels it. The flush is
       // fire-and-forget; on Workers, delivery of tail telemetry after the
       // response has fully streamed is best-effort.
-      void done.then(() => {
+      void done.then((complete) => {
+        if (settle && !complete) {
+          record.latency.total = Date.now() - startTime;
+          record.errorType = "stream_error";
+          emitFailure(`AI stream failed: ${model}`, "AI stream interrupted");
+          return;
+        }
         finalizeRecord();
         emitSuccess(undefined);
       });
@@ -605,8 +631,8 @@ function processStreamResponse(
   response: Response,
   matcher: ProviderMatcher,
   record: AICallRecord
-): { response: Response; done: Promise<void> } {
-  if (!response.body) return { response, done: Promise.resolve() };
+): { response: Response; done: Promise<boolean> } {
+  if (!response.body) return { response, done: Promise.resolve(false) };
 
   // Tee — both branches are independently readable.
   const [consumerBranch, telemetryBranch] = response.body.tee();
@@ -640,10 +666,14 @@ function processStreamResponse(
           record.toolCalls = [...(record.toolCalls ?? []), ...parsed.toolCalls];
         }
       }
+      return true;
     } catch {
-      // Stream parse failure — best effort, don't break the consumer.
+      // Preserve the consumer's original stream error. A guard must not
+      // mistake partial usage from an interrupted stream for the final bill.
+      return false;
+    } finally {
+      record.latency.streamChunks = chunkCount;
     }
-    record.latency.streamChunks = chunkCount;
   })();
 
   return { response: newResponse, done };

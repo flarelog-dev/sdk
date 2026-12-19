@@ -42,4 +42,11 @@ describe("price table stays out of default bundles", () => {
     const code = await bundle(`import { computeCost } from "./ai/prices"; console.log(computeCost);`);
     expect(code).toContain(TABLE_MARKER);
   });
+
+  it("keeps the guard and simulator independent of the price table", async () => {
+    const code = await bundle(
+      `import { createAIRunGuard, simulateAIBudgets } from "./index"; console.log(createAIRunGuard, simulateAIBudgets);`
+    );
+    expect(code).not.toContain(TABLE_MARKER);
+  });
 });

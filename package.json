@@ -1,8 +1,14 @@
 {
   "name": "@flarelog/sdk",
-  "version": "2.15.0",
-  "description": "Zero-dependency observability SDK with AI inference observability. Ships logs, errors, W3C traces, and AI/LLM cost & token tracking from Cloudflare Workers, Vercel, Node.js, or the browser to FlareLog or any OTLP backend.",
+  "version": "2.16.0",
+  "description": "Limit AI agent spending, stop repeated tool calls and track LLM costs per customer. Zero-dependency TypeScript SDK with logs, errors and OpenTelemetry traces.",
   "keywords": [
+    "ai-agents",
+    "agent-guardrails",
+    "llm-cost-tracking",
+    "ai-budgets",
+    "tool-calling",
+    "typescript",
     "logging",
     "cloudflare-workers",
     "vercel",

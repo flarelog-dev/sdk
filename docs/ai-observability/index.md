@@ -1,17 +1,13 @@
-# AI cost and observability
+# AI cost tracking and agent spending limits
 
-> Zero-config instrumentation for AI calls — capture tokens, latency, cost, and tool calls across OpenAI, Anthropic, Cloudflare Workers AI, Vercel AI SDK, and any OpenAI-compatible gateway.
+Choose where to start based on the decision you need to make.
 
-## Why
+- **Can I stop an agent that keeps retrying?** [Limit requests, spending and repeated tool calls](./run-guard) within one run.
+- **Who would hit a monthly limit?** [Replay historical calls](./budget-simulation) without changing live traffic.
+- **Which customers cost more in AI than they pay?** [Track cost and margin by customer](#cost-and-margin-per-customer) using your plan prices.
 
-Every team adding LLM calls to their app hits the same wall:
-
-- **No idea what they're spending.** Cloudflare's cost metrics lag 15–60 minutes. OpenAI's usage dashboard refreshes daily. By the time you notice a $500 spike from a runaway loop, it's already billed.
-- **No idea what's slow.** A 30-second chat completion feels like "the model is thinking" — but is it TTFB (cold start), generation speed, or network? Without per-call latency breakdowns, you can't tell.
-- **No idea what's failing.** Rate limits, context-length errors, fallback chains, retry storms — these get logged as generic 500s, if they're logged at all.
-- **No idea which agents are doing what.** Tool calls happen inside a streaming response, the SDK doesn't expose them, and your dashboard shows a single black box.
-
-FlareLog's AI module fixes all four. One `npm install`, one function call, full visibility.
+The quick start below enables observability for supported AI requests.
+Spending limits require a separate guard for each agent run.
 
 ## Quick start
 
@@ -201,6 +197,9 @@ Totals tell you what AI costs. Attribution tells you **who** and **what** is spe
 - `plan`: the customer's subscription plan, such as `free`, `pro` or `team`
 
 The FlareLog dashboard breaks cost down by customer, feature and plan. Set each plan's monthly price once in the dashboard and it shows **margin per customer** (plan price minus AI cost), with no billing integration.
+
+To see who would hit a spending limit, [simulate monthly budgets](./budget-simulation) locally using historical calls.
+To limit model calls during a single execution, [guard an agent run](./run-guard).
 
 There are four ways to set them. When several apply, the first in this list wins.
 

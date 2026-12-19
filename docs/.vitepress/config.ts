@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'FlareLog Docs',
-  description: 'See what each customer costs you in AI and what they pay, plus errors and logs, from one zero-dependency SDK for Node.js, Next.js, Vercel, Cloudflare Workers and the browser.',
+  description: 'Limit AI agent spending, stop repeated tool calls and track LLM costs per customer with the FlareLog SDK for TypeScript and JavaScript.',
   base: '/',
   cleanUrls: true,
   lastUpdated: true,
@@ -15,8 +15,8 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#09090b' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:locale', content: 'en' }],
-    ['meta', { property: 'og:title', content: 'FlareLog Docs' }],
-    ['meta', { property: 'og:description', content: 'AI cost and margin per customer, plus errors and logs, from one zero-dependency SDK.' }],
+    ['meta', { property: 'og:title', content: 'FlareLog SDK — AI agent spending limits and LLM cost tracking' }],
+    ['meta', { property: 'og:description', content: 'Stop tool loops, preview monthly budgets and see what each customer costs in AI. No proxy required.' }],
   ],
 
   themeConfig: {
@@ -25,7 +25,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Quickstart', link: '/getting-started/quickstart', activeMatch: '^/getting-started/' },
-      { text: 'AI cost & margin', link: '/ai-observability/', activeMatch: '^/ai-observability/' },
+      { text: 'AI costs & limits', link: '/ai-observability/', activeMatch: '^/ai-observability/' },
       { text: 'Integrations', link: '/guides/nodejs', activeMatch: '^/(guides|frameworks|platforms)/' },
       { text: 'API', link: '/core-api/', activeMatch: '^/(core-api|api|otel-integration)/' },
       {
@@ -50,10 +50,12 @@ export default defineConfig({
         ]
       },
       {
-        text: 'AI cost & margin',
+        text: 'AI costs & limits',
         items: [
           { text: 'Overview', link: '/ai-observability/' },
           { text: 'Cost per customer', link: '/ai-observability/#cost-and-margin-per-customer' },
+          { text: 'Simulate monthly budgets', link: '/ai-observability/budget-simulation' },
+          { text: 'Agent limits & tool loops', link: '/ai-observability/run-guard' },
           { text: 'Streaming & tokens', link: '/ai-observability/streaming-tokens' },
           { text: 'Try without an OpenAI key', link: '/ai-observability/try-without-a-key' },
         ]

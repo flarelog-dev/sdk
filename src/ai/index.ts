@@ -277,6 +277,10 @@ export {
   AI_PLAN_HEADER,
 } from "./attribution";
 export type { AIAttribution } from "./attribution";
+export { aiBudgetCallFromLog, simulateAIBudgets } from "./budgets";
+export type { AIBudgetCall, AIBudgetRow, AIBudgetInput, AIBudgets, AIBudgetPeriod, AIBudgetReport } from "./budgets";
+export { createAIRunGuard, AIRunLimitError } from "./run-guard";
+export type { AIRunOptions, AIRunGuard, AIRunStopReason } from "./run-guard";
 export { lookupPrice, PRICE_TABLE, PROVIDER_FALLBACK } from "./cost-table";
 export { parseSSEString, readSSEStream, isStreamDone } from "./sse";
 
