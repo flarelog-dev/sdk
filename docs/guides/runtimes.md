@@ -48,7 +48,7 @@ try {
 
 ## Containers and long-running servers
 
-Nothing special is needed. The SDK batches in the background and flushes on an interval; call `await logger.flush()` in your shutdown handler so the final batch is sent.
+Nothing special is needed. The SDK batches in the background and flushes on an interval; scripts exit on their own once their work is done, after sending any queued logs. Node skips that final send when code calls `process.exit()`, the process crashes, or a signal stops it, so call `await logger.flush()` first in those cases, such as in your shutdown handler.
 
 ## When the SDK is refused
 

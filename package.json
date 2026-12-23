@@ -1,6 +1,6 @@
 {
   "name": "@flarelog/sdk",
-  "version": "2.16.0",
+  "version": "2.16.1",
   "description": "Limit AI agent spending, stop repeated tool calls and track LLM costs per customer. Zero-dependency TypeScript SDK with logs, errors and OpenTelemetry traces.",
   "keywords": [
     "ai-agents",

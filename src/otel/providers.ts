@@ -63,6 +63,12 @@ class BatchSpanProcessor {
   private retryCount: number = 0;
   private readonly maxRetries: number = 3;
   private flushPromise: Promise<void> = Promise.resolve();
+  private readonly onBeforeExit = (): void => {
+    // Stop the timer first: if the backend doesn't answer, it would keep
+    // queueing retries behind this flush and the process would never exit.
+    if (this.timer) clearInterval(this.timer);
+    this.flush().catch((err) => this.logError("Final flush before exit failed", err));
+  };
 
   constructor(transport: Transport, opts: { maxQueueSize: number; scheduledDelayMillis: number; debug?: boolean; onDrop?: (n: number) => void }) {
     this.maxQueueSize = opts.maxQueueSize;
@@ -71,6 +77,10 @@ class BatchSpanProcessor {
     this.exporter = new TransportSpanExporter(transport);
     if (this.scheduledDelayMillis > 0) {
       this.timer = setInterval(() => { this.flush().catch((err) => this.logError("BatchSpanProcessor timer flush failed", err)); }, this.scheduledDelayMillis);
+      // Don't keep a Node process alive just for this timer...
+      (this.timer as { unref?: () => void }).unref?.();
+      // ...but still send what's queued before it exits.
+      globalThis.process?.once?.("beforeExit", this.onBeforeExit);
     }
   }
 
@@ -162,6 +172,7 @@ class BatchSpanProcessor {
 
   async forceFlush(): Promise<void> { await this.flush(); await this.exporter.forceFlush(); }
   async shutdown(): Promise<void> {
+    globalThis.process?.off?.("beforeExit", this.onBeforeExit);
     if (this.timer) clearInterval(this.timer);
     await this.flush();
     await this.exporter.shutdown();
@@ -201,6 +212,12 @@ class BatchLogProcessor {
   private retryCount: number = 0;
   private readonly maxRetries: number = 3;
   private flushPromise: Promise<void> = Promise.resolve();
+  private readonly onBeforeExit = (): void => {
+    // Stop the timer first: if the backend doesn't answer, it would keep
+    // queueing retries behind this flush and the process would never exit.
+    if (this.timer) clearInterval(this.timer);
+    this.flush().catch((err) => this.logError("Final flush before exit failed", err));
+  };
 
   constructor(transport: Transport, opts: { maxQueueSize: number; scheduledDelayMillis: number; debug?: boolean; onDrop?: (n: number) => void }) {
     this.maxQueueSize = opts.maxQueueSize;
@@ -209,6 +226,10 @@ class BatchLogProcessor {
     this.exporter = new TransportLogExporter(transport);
     if (this.scheduledDelayMillis > 0) {
       this.timer = setInterval(() => { this.flush().catch((err) => this.logError("BatchLogProcessor timer flush failed", err)); }, this.scheduledDelayMillis);
+      // Don't keep a Node process alive just for this timer...
+      (this.timer as { unref?: () => void }).unref?.();
+      // ...but still send what's queued before it exits.
+      globalThis.process?.once?.("beforeExit", this.onBeforeExit);
     }
   }
 
@@ -286,6 +307,7 @@ class BatchLogProcessor {
 
   async forceFlush(): Promise<void> { await this.flush(); await this.exporter.forceFlush(); }
   async shutdown(): Promise<void> {
+    globalThis.process?.off?.("beforeExit", this.onBeforeExit);
     if (this.timer) clearInterval(this.timer);
     await this.flush();
     await this.exporter.shutdown();
